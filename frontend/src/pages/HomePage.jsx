@@ -1,0 +1,352 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  Check,
+  List,
+  Map as MapIcon,
+  MapPin,
+  RotateCcw,
+} from 'lucide-react';
+import { getMasterData, runAnalysis } from '../services/api';
+import WizardForm from '../components/WizardForm';
+import AgentTraceLog from '../components/AgentTraceLog';
+import MedanMap from '../components/MedanMap';
+import CandidateCards from '../components/CandidateCards';
+import ExportCard from '../components/ExportCard';
+import CapitalModalBox from '../components/CapitalModalBox';
+
+const STAGES = [
+  { id: 'input', label: 'Preferensi' },
+  { id: 'running', label: 'Agen AI' },
+  { id: 'review', label: 'Pilih Lokasi' },
+  { id: 'approved', label: 'Export & Modal' },
+];
+
+export default function HomePage() {
+  const [categories, setCategories] = useState([]);
+  const [districts, setDistricts] = useState([]);
+  const [loadingMaster, setLoadingMaster] = useState(true);
+
+  const [stage, setStage] = useState('input');
+  const [lastQuery, setLastQuery] = useState(null);
+  const [analysisResult, setAnalysisResult] = useState(null);
+  const [visibleSteps, setVisibleSteps] = useState(0);
+  const [selectedCandidateId, setSelectedCandidateId] = useState(null);
+  const [approvedCandidate, setApprovedCandidate] = useState(null);
+  const [showCapitalBox, setShowCapitalBox] = useState(false);
+  const [mobileTab, setMobileTab] = useState('list');
+  const capitalSectionRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    getMasterData().then((data) => {
+      if (!active) return;
+      setCategories(data.categories);
+      setDistricts(data.districts);
+      setLoadingMaster(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleStartAnalysis = async (payload, catatanRevisi = '') => {
+    setLastQuery(payload);
+    setStage('running');
+    setShowCapitalBox(false);
+    setApprovedCandidate(null);
+    setVisibleSteps(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    const res = await runAnalysis({ ...payload, catatanRevisi });
+    setAnalysisResult(res);
+
+    // Animate step-by-step agent execution trace so judges can clearly watch tool calling
+    const total = res.agent_steps.length;
+    for (let i = 1; i <= total; i += 1) {
+      setVisibleSteps(i);
+      // eslint-disable-next-line no-await-in-loop
+      await new Promise((resolve) => setTimeout(resolve, 420));
+    }
+
+    setSelectedCandidateId(res.candidates[0]?.id || null);
+    setMobileTab('list');
+    setStage('review');
+  };
+
+  const handleRevise = (note) => {
+    if (!lastQuery) return;
+    handleStartAnalysis(lastQuery, note);
+  };
+
+  const handleApprove = (candidate) => {
+    if (!candidate) return;
+    setApprovedCandidate(candidate);
+    setStage('approved');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenCapital = () => {
+    setShowCapitalBox(true);
+    setTimeout(() => {
+      capitalSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  };
+
+  const handleReset = () => {
+    setStage('input');
+    setAnalysisResult(null);
+    setApprovedCandidate(null);
+    setShowCapitalBox(false);
+    setVisibleSteps(0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const activeStageIndex = STAGES.findIndex((s) => s.id === stage);
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      {/* Sticky Header */}
+      <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          {/* Brand */}
+          <button
+            type="button"
+            onClick={handleReset}
+            className="flex items-center gap-2.5 text-left"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
+              <MapPin className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-base font-extrabold tracking-tight text-slate-900 leading-none">
+                LOKAI
+              </p>
+              <p className="mt-0.5 text-[11px] font-medium text-slate-500">
+                Medan F&amp;B Site Agent
+              </p>
+            </div>
+          </button>
+
+          {/* Desktop Stepper */}
+          <nav aria-label="Tahap analisis" className="hidden items-center gap-1.5 md:flex">
+            {STAGES.map((item, idx) => {
+              const isActive = idx === activeStageIndex;
+              const isDone = idx < activeStageIndex;
+              return (
+                <div key={item.id} className="flex items-center gap-1.5">
+                  <div
+                    className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                      isActive
+                        ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
+                        : isDone
+                          ? 'text-emerald-700'
+                          : 'text-slate-400'
+                    }`}
+                  >
+                    <span
+                      className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
+                        isActive
+                          ? 'bg-emerald-600 text-white'
+                          : isDone
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : 'bg-slate-100 text-slate-400'
+                      }`}
+                    >
+                      {isDone ? <Check className="h-3 w-3" /> : idx + 1}
+                    </span>
+                    {item.label}
+                  </div>
+                  {idx < STAGES.length - 1 && (
+                    <span className="h-px w-4 bg-slate-200" aria-hidden="true" />
+                  )}
+                </div>
+              );
+            })}
+          </nav>
+
+          {/* Reset Button */}
+          <div className="flex items-center gap-2">
+            {stage !== 'input' && (
+              <button
+                type="button"
+                onClick={handleReset}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Analisis Baru</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Mobile Compact Progress */}
+        <div className="border-t border-slate-100 px-4 py-2 md:hidden">
+          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+            <span>
+              Tahap {activeStageIndex + 1}/{STAGES.length}: {STAGES[activeStageIndex]?.label}
+            </span>
+            <span className="font-mono text-emerald-700">
+              {Math.round(((activeStageIndex + 1) / STAGES.length) * 100)}%
+            </span>
+          </div>
+          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+              style={{ width: `${((activeStageIndex + 1) / STAGES.length) * 100}%` }}
+            />
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main
+        className={`mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 ${
+          stage === 'review' ? 'pb-28 sm:pb-10' : 'pb-12'
+        }`}
+      >
+        {loadingMaster ? (
+          <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+            Memuat data wilayah Kota Medan...
+          </div>
+        ) : null}
+
+        {!loadingMaster && stage === 'input' && (
+          <WizardForm
+            categories={categories}
+            districts={districts}
+            initialValues={lastQuery}
+            onSubmit={(payload) => handleStartAnalysis(payload)}
+          />
+        )}
+
+        {stage === 'running' && (
+          <section className="mx-auto max-w-3xl space-y-5">
+            <div className="text-center">
+              <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
+                Agen AI LOKAI sedang menganalisis lokasi...
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Memanggil tool data Medan, menghitung kompetitor, dan menyusun 3 rekomendasi terbaik.
+              </p>
+            </div>
+            <AgentTraceLog
+              steps={analysisResult?.agent_steps || []}
+              visibleCount={visibleSteps}
+              isRunning
+            />
+          </section>
+        )}
+
+        {stage === 'review' && analysisResult && (
+          <section className="space-y-5">
+            {/* Summary Subheader */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
+                  3 Rekomendasi Lokasi {analysisResult.analysis.category.nama}
+                </h2>
+                <p className="text-sm text-slate-500">
+                  Area <strong className="text-slate-700">{analysisResult.analysis.district.nama_kecamatan}</strong>
+                  {analysisResult.analysis.catatan_revisi
+                    ? ` · Disesuaikan revisi: "${analysisResult.analysis.catatan_revisi}"`
+                    : ' · Diurutkan berdasarkan skor total tertinggi'}
+                </p>
+              </div>
+
+              {/* Mobile View Toggle */}
+              <div className="inline-flex w-full rounded-xl bg-slate-200/70 p-1 lg:hidden sm:w-auto">
+                <button
+                  type="button"
+                  onClick={() => setMobileTab('list')}
+                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition sm:flex-none ${
+                    mobileTab === 'list'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600'
+                  }`}
+                >
+                  <List className="h-3.5 w-3.5" />
+                  Daftar (3)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileTab('map')}
+                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition sm:flex-none ${
+                    mobileTab === 'map'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600'
+                  }`}
+                >
+                  <MapIcon className="h-3.5 w-3.5" />
+                  Peta Medan
+                </button>
+              </div>
+            </div>
+
+            {/* Responsive Split Layout */}
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+              {/* Left Column: Map + Trace Log */}
+              <div
+                className={`space-y-4 lg:sticky lg:top-24 lg:col-span-5 ${
+                  mobileTab === 'map' ? 'block' : 'hidden lg:block'
+                }`}
+              >
+                <MedanMap
+                  candidates={analysisResult.candidates}
+                  selectedCandidateId={selectedCandidateId}
+                  onSelectCandidate={setSelectedCandidateId}
+                  districtName={analysisResult.analysis.district.nama_kecamatan}
+                />
+                <AgentTraceLog
+                  steps={analysisResult.agent_steps}
+                  compact
+                  defaultExpanded={false}
+                />
+              </div>
+
+              {/* Right Column: Candidate Cards & HITL */}
+              <div
+                className={`space-y-4 lg:col-span-7 ${
+                  mobileTab === 'list' ? 'block' : 'hidden lg:block'
+                }`}
+              >
+                <CandidateCards
+                  candidates={analysisResult.candidates}
+                  selectedCandidateId={selectedCandidateId}
+                  onSelectCandidate={setSelectedCandidateId}
+                  onApprove={handleApprove}
+                  onRevise={handleRevise}
+                />
+                <div className="lg:hidden">
+                  <AgentTraceLog
+                    steps={analysisResult.agent_steps}
+                    compact
+                    defaultExpanded={false}
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {stage === 'approved' && analysisResult && approvedCandidate && (
+          <div className="space-y-8">
+            <ExportCard
+              analysis={analysisResult.analysis}
+              candidate={approvedCandidate}
+              onOpenCapital={showCapitalBox ? null : handleOpenCapital}
+            />
+
+            {showCapitalBox && (
+              <div ref={capitalSectionRef} className="scroll-mt-24">
+                <CapitalModalBox
+                  candidate={approvedCandidate}
+                  category={analysisResult.analysis.category}
+                />
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
