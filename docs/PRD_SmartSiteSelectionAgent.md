@@ -215,30 +215,61 @@ erDiagram
 
 ---
 
-## 5. Tech Stack & Struktur Direktori Proyek
+## 5. Tech Stack, Alur Keterkaitan & Struktur Direktori Proyek
 
-Karena seluruh pengembangan aplikasi web (fullstack) menggunakan **JavaScript** dengan **React JS** di sisi UI dan sisa waktu tinggal **18 hari**, proyek **tidak perlu dipecah menjadi 3 server terpisah** (`frontend`, `backend`, `ai-service`).
+Karena tim AI mengembangkan manajemen agen menggunakan **Python**, proyek menggunakan arsitektur **3 layanan dalam 1 repository (Monorepo)**: `frontend/` (React JS), `backend/` (Node.js/Express), dan `ai-service/` (Python FastAPI).
 
-Memisahkan `ai-service` sebagai server ke-3 hanya akan menambah kerumitan *deployment*, CORS, dan latensi saat *live demo*. Cukup gunakan **2 folder utama dalam 1 repository (Monorepo)**: `frontend/` dan `backend/`, di mana modul **AI Agent** berada rapi di dalam `backend/src/agent/`.
+> **Prinsip Batas Tanggung Jawab (Clean Boundary):**
+> * **`frontend/`** hanya berkomunikasi ke **`backend/`** (tidak pernah memanggil `ai-service/` langsung) agar CORS, keamanan API key, dan konsistensi database tetap terpusat di 1 pintu.
+> * **`backend/`** adalah satu-satunya pemilik koneksi **PostgreSQL** (`analyses`, `candidates`, `agent_steps`, `approvals`, `capital_plans`, `cost_items`).
+> * **`ai-service/`** fokus pada *reasoning*, *task decomposition*, *tool calling* AI (Python), dan penyusunan alasan bisnis / rekomendasi alokasi modal, lalu mengembalikan JSON terstruktur + jejak langkah (`agent_steps`) ke `backend/`.
 
 ### Tech Stack
-* **Frontend (`frontend/`):** React JS (Vite) + Tailwind CSS + `react-leaflet` (Peta Medan) + `html-to-image` / `html2canvas` (Export Gambar PNG).
-* **Backend & AI Agent (`backend/`):** Node.js + Express.js + PostgreSQL (`pg` atau Prisma ORM) + Gemini API (`@google/genai` dengan Function Calling).
-* **Deployment:** Frontend di **Vercel**, Backend + PostgreSQL di **Railway / Render / Supabase**.
+* **Frontend (`frontend/`):** React JS (Vite) + Tailwind CSS + `react-leaflet` (Peta Medan) + `html-to-image` (Export Gambar PNG).
+* **Backend (`backend/`):** Node.js + Express.js + PostgreSQL (`pg` atau Prisma ORM) + HTTP Client (`fetch` / `axios`) ke `ai-service`.
+* **AI Service (`ai-service/`):** Python 3.11+ + **FastAPI** + Pydantic + **Google GenAI SDK (`google-genai`)** / framework orkestrasi pilihan tim AI.
+* **Deployment:** Frontend di **Vercel**, Backend + PostgreSQL + AI Service (Python) di **Railway / Render / Supabase**.
+
+### Alur Keterkaitan Antar Layanan
+
+```mermaid
+flowchart LR
+    U["Pengguna / Juri\n(Browser)"] --> FE["frontend/\nReact + Vite + Leaflet"]
+    FE -- "REST API\n/api/analyses, /approve,\n/revise, /capital-plan" --> BE["backend/\nNode.js + Express"]
+    BE -- "SQL Query /\nSimpan State & HITL" --> DB[("PostgreSQL\n12 Tabel")]
+    BE -- "Internal HTTP (JSON)\n/agent/analyze\n/agent/capital-plan" --> AI["ai-service/\nPython + FastAPI"]
+    AI -- "Function Calling /\nReasoning" --> LLM["Gemini API"]
+```
+
+### Urutan Alur Eksekusi (Sequence)
+1. **Analisis Lokasi (Gerbang HITL `rencana`):**
+   * `frontend/` mengirim jawaban wizard ke `POST /api/analyses` di `backend/`.
+   * `backend/` membuat record `analyses`, mengambil data kandidat lokasi & kompetitor wilayah Medan dari PostgreSQL (`districts`, `locations`, `businesses`), lalu mengirimnya bersama preferensi pengguna ke `POST /agent/analyze` di `ai-service/`.
+   * `ai-service/` menjalankan siklus agen (memecah preferensi → memanggil *tools* → menyusun skor & alasan bisnis) dan mengembalikan `candidates` (Top 3) + daftar `agent_steps`.
+   * `backend/` menyimpan `candidates`, `agent_steps`, dan membuat `approvals` (`gerbang = 'rencana'`, `status = 'pending'`), lalu mengirim hasilnya ke `frontend/`.
+   * Jika pengguna memilih **Minta Revisi**, `frontend/` mengirim `catatan_revisi` ke `POST /api/analyses/:id/revise` dan `backend/` memanggil ulang `ai-service/`.
+2. **Alokasi Modal (Opsional — Gerbang HITL `finalisasi`):**
+   * Setelah lokasi disetujui, pengguna mengisi modal & target porsi → `POST /api/capital-plan`.
+   * `backend/` mengambil `cost_templates` + `sewa_per_bulan` lokasi terpilih, memanggil `POST /agent/capital-plan` di `ai-service/`, menyimpan `capital_plans` & `cost_items`, lalu menampilkannya untuk ditinjau/diedit pengguna.
+
+### Kontrak Endpoint Internal (`backend/` → `ai-service/`)
+* `GET /health` — Mengecek kesiapan server Python AI.
+* `POST /agent/analyze` — Menerima `{ category, district, preferensi, catatan_revisi, locations }` dan mengembalikan `{ candidates, agent_steps }`.
+* `POST /agent/capital-plan` — Menerima `{ category, location, modal_user, harga_jual, porsi_per_hari, cost_templates }` dan mengembalikan `{ items, warning, biaya_per_porsi, hari_jual_per_bulan, catatan_agen }`.
 
 ### Rekomendasi Struktur Direktori
 
 ```text
 lokai-apps/
 ├── README.md                      # Wajib 9 bagian sesuai ketentuan guidebook
-├── .gitignore
-├── docs/                          # File ERD (.drawio, .png) & aset dokumentasi
+├── .gitignore                     # Abaikan node_modules, dist, .venv, __pycache__, .env
+├── docs/                          # PRD, ERD (.drawio, .png) & aset dokumentasi
 ├── frontend/                      # Aplikasi React JS (Vite)
 │   ├── package.json
 │   ├── index.html
 │   └── src/
 │       ├── components/
-│       │   ├── WizardForm.jsx     # Pertanyaan pemandu (F&B, Kecamatan Medan, Preferensi)
+│       │   ├── WizardForm.jsx     # Step-by-step choice cards (F&B, Kecamatan Medan, Preferensi)
 │       │   ├── AgentTraceLog.jsx  # Tampilan proses reasoning & tool calling agen
 │       │   ├── MedanMap.jsx       # Peta interaktif Leaflet + 3 pin kandidat
 │       │   ├── CandidateCards.jsx # Kartu 3 rekomendasi + tombol HITL (Pilih/Revisi)
@@ -247,26 +278,38 @@ lokai-apps/
 │       ├── pages/
 │       │   └── HomePage.jsx
 │       ├── services/
-│       │   └── api.js             # Koneksi REST API ke backend
+│       │   └── api.js             # Koneksi REST API ke backend (dengan mode mock sementara)
 │       └── App.jsx
-└── backend/                       # Server Node.js (Express) + AI Agent + DB
-    ├── package.json
-    ├── .env.example               # Template ENV (DATABASE_URL, GEMINI_API_KEY)
-    └── src/
-        ├── config/
-        │   └── db.js              # Koneksi PostgreSQL / Prisma Client
-        ├── db/
-        │   ├── schema.sql         # Skema 13 tabel sesuai ERD
-        │   └── seed_medan.js      # Data dummy kurasi kecamatan & lokasi F&B Medan
-        ├── agent/                 # Modul AI Agent (tidak perlu server terpisah)
-        │   ├── orchestrator.js    # Siklus otonom Gemini Function Calling + logging agent_steps
-        │   └── tools.js           # Implementasi tool (get_locations, count_competitors, dll.)
-        ├── services/
-        │   ├── scoringService.js  # Mesin perhitungan skor lokasi deterministik
-        │   └── capitalService.js  # Kalkulator alokasi pos belanja modal & BEP
-        ├── routes/
-        │   └── analysisRoutes.js  # Endpoint POST /analyses, /approve, /revise, /capital-plan
-        └── server.js              # Entry point Express
+├── backend/                       # Server Node.js (Express) — API Gateway & DB
+│   ├── package.json
+│   ├── .env.example               # Template ENV (PORT, DATABASE_URL, AI_SERVICE_URL)
+│   └── src/
+│       ├── config/
+│       │   └── db.js              # Koneksi PostgreSQL / Prisma Client
+│       ├── db/
+│       │   ├── schema.sql         # Skema 12 tabel sesuai ERD
+│       │   └── seed_medan.js      # Data dummy kurasi kecamatan & lokasi F&B Medan
+│       ├── services/
+│       │   ├── aiClient.js        # HTTP client pemanggil endpoint Python ai-service/
+│       │   ├── scoringService.js  # Mesin perhitungan skor lokasi deterministik
+│       │   └── capitalService.js  # Kalkulator alokasi pos belanja modal & BEP
+│       ├── routes/
+│       │   └── analysisRoutes.js  # Endpoint POST /analyses, /approve, /revise, /capital-plan
+│       └── server.js              # Entry point Express
+└── ai-service/                    # Layanan AI Agent (Python + FastAPI)
+    ├── requirements.txt           # fastapi, uvicorn, pydantic, google-genai, python-dotenv
+    ├── .env.example               # Template ENV (GEMINI_API_KEY, AI_SERVICE_PORT)
+    └── app/
+        ├── __init__.py
+        ├── main.py                # Entry point FastAPI (/health, /agent/analyze, /agent/capital-plan)
+        ├── agent/
+        │   ├── __init__.py
+        │   ├── orchestrator.py    # Siklus otonom agen, reasoning & pencatatan agent_steps
+        │   ├── tools.py           # Implementasi tool calling agen (scoring, filter, alokasi)
+        │   └── prompts.py         # System prompt & instruksi persona agen LOKAI
+        └── schemas/
+            ├── __init__.py
+            └── models.py          # Model Pydantic request & response
 ```
 
 ---

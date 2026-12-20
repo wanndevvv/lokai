@@ -1,6 +1,13 @@
 # Dependencies
 node_modules/
 
+# Python (ai-service)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
 # Build outputs
 dist/
 build/
