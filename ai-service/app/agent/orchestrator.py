@@ -1,0 +1,275 @@
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from typing import Any
+
+from app.agent.prompts import SYSTEM_PROMPT  # kept for future Gemini reasoning integration
+from app.agent.tools import (
+    build_ahp_matrix,
+    build_capital_plan,
+    build_decision_matrix,
+    compute_ahp_weights,
+    filter_locations,
+    format_candidate_reason,
+    run_topsis,
+)
+from app.schemas.models import AgentStepOut, AnalyzeRequest, CandidateOut
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _step(urutan: int, nama_tool: str, inp: dict[str, Any], output: dict[str, Any], status: str = "ok") -> AgentStepOut:
+    return AgentStepOut(
+        urutan=urutan,
+        nama_tool=nama_tool,
+        input=inp,
+        output=output,
+        status=status,  # type: ignore[arg-type]
+        created_at=_now_iso(),
+    )
+
+
+def analyze_locations(req: AnalyzeRequest) -> dict[str, Any]:
+    steps: list[AgentStepOut] = []
+    urutan = 1
+
+    # Step 1: load/validate context
+    steps.append(
+        _step(
+            urutan,
+            "load_context",
+            {
+                "category": req.category.model_dump(),
+                "district": req.district.model_dump() if req.district else None,
+                "preferensi": req.preferensi.model_dump(),
+                "catatan_revisi": req.catatan_revisi,
+                "jumlah_lokasi_input": len(req.locations),
+            },
+            {"message": "Konteks analisis diterima"},
+        )
+    )
+    urutan += 1
+
+    # Step 2: filter candidates
+    filtered = filter_locations(req)
+    steps.append(
+        _step(
+            urutan,
+            "filter_candidates",
+            {
+                "district_id": req.district.id if req.district else None,
+                "budget_sewa_max": req.preferensi.budget_sewa_max,
+                "jumlah_lokasi_input": len(req.locations),
+            },
+            {
+                "jumlah_lokasi_lolos": len(filtered),
+                "location_ids": [l.id for l in filtered],
+            },
+        )
+    )
+    urutan += 1
+
+    if not filtered:
+        steps.append(
+            _step(
+                urutan,
+                "finalize_candidates",
+                {},
+                {"message": "Tidak ada kandidat lokasi setelah filter"},
+                status="error",
+            )
+        )
+        return {"candidates": [], "agent_steps": [s.model_dump() for s in steps]}
+
+    # Step 3: build decision matrix (includes competition count)
+    matrix = build_decision_matrix(req, filtered)
+    steps.append(
+        _step(
+            urutan,
+            "build_decision_matrix",
+            {
+                "category_id": req.category.id,
+                "target_pasar": req.preferensi.target_pasar,
+                "budget_sewa_max": req.preferensi.budget_sewa_max,
+            },
+            {
+                "criteria": matrix["criteria"],
+                "attribute_types": matrix["attribute_types"],
+                "rows": [
+                    {
+                        "location_id": r["location_id"],
+                        "nama_jalan": r["nama_jalan"],
+                        "alternatives": r["alternatives"],
+                        "raw": r["raw"],
+                    }
+                    for r in matrix["rows"]
+                ],
+            },
+        )
+    )
+    urutan += 1
+
+    # Step 4: AHP weighting
+    ahp_matrix = build_ahp_matrix(req.preferensi, req.catatan_revisi)
+    ahp = compute_ahp_weights(ahp_matrix["matrix"], ahp_matrix["criteria_order"])
+    steps.append(
+        _step(
+            urutan,
+            "ahp_weighting",
+            {
+                "preferensi": req.preferensi.model_dump(),
+                "catatan_revisi": req.catatan_revisi,
+                "pairwise_matrix": ahp_matrix["matrix"],
+                "criteria_order": ahp_matrix["criteria_order"],
+            },
+            ahp,
+            status="ok" if ahp.get("is_consistent", True) else "ok",
+        )
+    )
+    urutan += 1
+
+    # Step 5: TOPSIS ranking
+    topsis = run_topsis(matrix, ahp["weights"])
+    top_rows = topsis["ranking"][:3]
+    steps.append(
+        _step(
+            urutan,
+            "topsis_ranking",
+            {
+                "weights": ahp["weights"],
+                "criteria": matrix["criteria"],
+                "attribute_types": matrix["attribute_types"],
+            },
+            {
+                "top_3": top_rows,
+                "ideal_best": topsis["ideal_best"],
+                "ideal_worst": topsis["ideal_worst"],
+            },
+        )
+    )
+    urutan += 1
+
+    # Step 6: compose reasoning (template-based, deterministic; can be replaced by Gemini later)
+    row_map = {r["location_id"]: r for r in matrix["rows"]}
+    candidates: list[CandidateOut] = []
+    for rank_item in top_rows:
+        loc_id = rank_item["location_id"]
+        row = row_map[loc_id]
+        detail = topsis["by_location"][loc_id]
+        alasan = format_candidate_reason(row, detail, ahp["weights"], req.preferensi.target_pasar)
+        # if revision note exists, append short note for transparency
+        if req.catatan_revisi:
+            alasan += f" Catatan revisi dipertimbangkan: \"{req.catatan_revisi.strip()}\"."
+        candidates.append(
+            CandidateOut(
+                location_id=loc_id,
+                peringkat=detail["peringkat"],
+                skor_total=round(float(detail["cc"] or 0.0), 6),
+                rincian_skor={
+                    "metode": {"pembobotan": "AHP", "peringkat": "TOPSIS"},
+                    "ahp": {
+                        "criteria_order": ahp_matrix["criteria_order"],
+                        "pairwise_matrix": ahp_matrix["matrix"],
+                        "weights": ahp["weights"],
+                        "lambda_max": ahp["lambda_max"],
+                        "ci": ahp["ci"],
+                        "ri": ahp["ri"],
+                        "cr": ahp["cr"],
+                        "is_consistent": ahp["is_consistent"],
+                    },
+                    "topsis": {
+                        "normalized": detail["normalized"],
+                        "weighted": detail["weighted"],
+                        "d_plus": detail["d_plus"],
+                        "d_minus": detail["d_minus"],
+                        "cc": detail["cc"],
+                        "ideal_best": topsis["ideal_best"],
+                        "ideal_worst": topsis["ideal_worst"],
+                    },
+                    "nilai_kriteria": row["alternatives"],
+                    "data_lokasi": row["raw"],
+                },
+                alasan=alasan,
+                dipilih=False,
+            )
+        )
+
+    steps.append(
+        _step(
+            urutan,
+            "compose_reasoning",
+            {
+                "top_location_ids": [c.location_id for c in candidates],
+                "catatan_revisi": req.catatan_revisi,
+                "llm_used": False,
+                "system_prompt_preview": SYSTEM_PROMPT.strip()[:160],
+            },
+            {
+                "jumlah_kandidat": len(candidates),
+                "reasons_generated": True,
+                "mode": "template_deterministik",
+            },
+        )
+    )
+    urutan += 1
+
+    steps.append(
+        _step(
+            urutan,
+            "finalize_candidates",
+            {"requested_top_n": 3},
+            {"returned_top_n": len(candidates), "location_ids": [c.location_id for c in candidates]},
+        )
+    )
+
+    return {"candidates": [c.model_dump() for c in candidates], "agent_steps": [s.model_dump() for s in steps]}
+
+
+def analyze_capital(req) -> dict[str, Any]:
+    # req is CapitalPlanRequest
+    steps: list[AgentStepOut] = []
+    steps.append(
+        _step(
+            1,
+            "load_capital_context",
+            {
+                "category": req.category.model_dump(),
+                "location": req.location.model_dump(),
+                "modal_user": req.modal_user,
+                "harga_jual": req.harga_jual,
+                "porsi_per_hari": req.porsi_per_hari,
+                "jumlah_template": len(req.cost_templates),
+            },
+            {"message": "Konteks perencanaan modal diterima"},
+        )
+    )
+
+    result = build_capital_plan(req)
+    steps.append(
+        _step(
+            2,
+            "build_capital_plan",
+            {
+                "hari_jual_per_bulan": req.hari_jual_per_bulan,
+                "target_margin": req.target_margin,
+            },
+            {
+                "summary": result.get("summary"),
+                "warning_count": len(result.get("warning", [])),
+                "item_count": len(result.get("items", [])),
+            },
+        )
+    )
+    steps.append(
+        _step(
+            3,
+            "finalize_capital_plan",
+            {},
+            {"status": "ok"},
+        )
+    )
+    # attach steps for transparency if backend wants to log them later
+    result["agent_steps"] = [s.model_dump() for s in steps]
+    return result
