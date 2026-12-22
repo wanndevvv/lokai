@@ -1,0 +1,99 @@
+{
+  "category": { "id": 1, "nama": "Kopi", "kelompok": "minuman" },
+  "district": { "id": 1, "nama_kecamatan": "Medan Baru" },
+  "preferensi": {
+    "target_pasar": "kampus",
+    "budget_sewa_max": 3000000,
+    "prioritas": "hemat_sewa"
+  },
+  "catatan_revisi": null,
+  "locations": [
+    {
+      "id": 101,
+      "district_id": 1,
+      "nama_jalan": "Jl. Dr. Mansyur (dekat USU)",
+      "latitude": 3.5651,
+      "longitude": 98.6572,
+      "tingkat_keramaian": 5,
+      "dekat_kampus": true,
+      "dekat_sekolah": false,
+      "dekat_kantor": false,
+      "sewa_per_bulan": 3500000,
+      "min_sewa_bulan": 6,
+      "businesses": [
+        {"category_id": 1, "nama": "Kopi Kampus A"},
+        {"category_id": 1, "nama": "Kopi Kampus B"},
+        {"category_id": 2, "nama": "Ayam Geprek X"}
+      ]
+    },
+    {
+      "id": 102,
+      "district_id": 1,
+      "nama_jalan": "Jl. Jamin Ginting (akses kampus)",
+      "latitude": 3.5584,
+      "longitude": 98.6511,
+      "tingkat_keramaian": 4,
+      "dekat_kampus": true,
+      "dekat_sekolah": false,
+      "dekat_kantor": true,
+      "sewa_per_bulan": 2800000,
+      "min_sewa_bulan": 6,
+      "businesses": [
+        {"category_id": 1, "nama": "Kopi Literasi"},
+        {"category_id": 3, "nama": "Boba Corner"}
+      ]
+    },
+    {
+      "id": 103,
+      "district_id": 1,
+      "nama_jalan": "Jl. Setia Budi (komersial)",
+      "latitude": 3.5752,
+      "longitude": 98.6468,
+      "tingkat_keramaian": 5,
+      "dekat_kampus": false,
+      "dekat_sekolah": false,
+      "dekat_kantor": true,
+      "sewa_per_bulan": 4500000,
+      "min_sewa_bulan": 12,
+      "businesses": [
+        {"category_id": 1, "nama": "Kopi Premium"},
+        {"category_id": 1, "nama": "Kopi Premium 2"},
+        {"category_id": 1, "nama": "Kopi Premium 3"}
+      ]
+    },
+    {
+      "id": 104,
+      "district_id": 1,
+      "nama_jalan": "Jl. Abdul Hakim (dekat kampus, sisi dalam)",
+      "latitude": 3.5612,
+      "longitude": 98.6619,
+      "tingkat_keramaian": 3,
+      "dekat_kampus": true,
+      "dekat_sekolah": true,
+      "dekat_kantor": false,
+      "sewa_per_bulan": 1800000,
+      "min_sewa_bulan": 3,
+      "businesses": [
+        {"category_id": 2, "nama": "Nasi Goreng Harian"}
+      ]
+    },
+    {
+      "id": 105,
+      "district_id": 1,
+      "nama_jalan": "Jl. Sunggal (arteri, ramai umum)",
+      "latitude": 3.5861,
+      "longitude": 98.6402,
+      "tingkat_keramaian": 4,
+      "dekat_kampus": false,
+      "dekat_sekolah": true,
+      "dekat_kantor": true,
+      "sewa_per_bulan": 2500000,
+      "min_sewa_bulan": 6,
+      "businesses": [
+        {"category_id": 1, "nama": "Kopi Drive"},
+        {"category_id": 1, "nama": "Kopi Malam"},
+        {"category_id": 4, "nama": "Martabak"}
+      ]
+    }
+  ]
+}
