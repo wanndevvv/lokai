@@ -382,10 +382,33 @@ function buildReason(loc, categoryName, districtName, revisionNote) {
   return `${revPrefix}Titik ini unggul untuk ${categoryName} di ${districtName} karena berada dekat area ${targetText} dengan ${loc.kompetitor_count} kompetitor langsung. ${loc.highlight}`;
 }
 
+async function fetchJson(url, options = {}) {
+  const res = await fetch(url, {
+    headers: {
+      'Content-Type': 'application/json',
+      ...(options.headers || {}),
+    },
+    ...options,
+  });
+
+  const text = await res.text();
+  let data = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = null;
+  }
+
+  if (!res.ok) {
+    throw new Error(data?.error || `Request gagal (${res.status} ${res.statusText})`);
+  }
+
+  return data;
+}
+
 export async function getMasterData() {
   if (!USE_MOCK) {
-    const res = await fetch(`${API_BASE_URL}/master`);
-    return res.json();
+    return fetchJson(`${API_BASE_URL}/master`);
   }
   await delay(150);
   return { categories: MOCK_CATEGORIES, districts: MOCK_DISTRICTS };
@@ -393,17 +416,15 @@ export async function getMasterData() {
 
 export async function runAnalysis({ categoryId, districtId, preferensi, catatanRevisi = '' }) {
   if (!USE_MOCK) {
-    const res = await fetch(`${API_BASE_URL}/analyses`, {
+    return fetchJson(`${API_BASE_URL}/analyses`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         category_id: categoryId,
         district_id: districtId,
         preferensi,
-        catatan_revisi: catatanRevisi,
+        catatan_revisi: catatanRevisi || null,
       }),
     });
-    return res.json();
   }
 
   const category = MOCK_CATEGORIES.find((c) => c.id === categoryId) || MOCK_CATEGORIES[0];
@@ -518,11 +539,37 @@ export async function runAnalysis({ categoryId, districtId, preferensi, catatanR
   };
 }
 
+export async function reviseAnalysis({ analysisId, catatanRevisi, preferensi }) {
+  if (!USE_MOCK) {
+    return fetchJson(`${API_BASE_URL}/analyses/${analysisId}/revise`, {
+      method: 'POST',
+      body: JSON.stringify({
+        catatan_revisi: catatanRevisi,
+        ...(preferensi ? { preferensi } : {}),
+      }),
+    });
+  }
+  await delay(250);
+  return null;
+}
+
+export async function approveAnalysis({ analysisId, candidateId }) {
+  if (!USE_MOCK) {
+    return fetchJson(`${API_BASE_URL}/analyses/${analysisId}/approve`, {
+      method: 'POST',
+      body: JSON.stringify({
+        candidate_id: candidateId,
+      }),
+    });
+  }
+  await delay(150);
+  return { approved: true };
+}
+
 export async function generateCapitalPlan({ candidate, category, modalUser, hargaJual, porsiPerHari }) {
   if (!USE_MOCK) {
-    const res = await fetch(`${API_BASE_URL}/capital-plan`, {
+    return fetchJson(`${API_BASE_URL}/capital-plan`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         candidate_id: candidate.id,
         modal_user: modalUser,
@@ -530,7 +577,6 @@ export async function generateCapitalPlan({ candidate, category, modalUser, harg
         porsi_per_hari: porsiPerHari,
       }),
     });
-    return res.json();
   }
 
   await delay(650);
@@ -567,4 +613,43 @@ export async function generateCapitalPlan({ candidate, category, modalUser, harg
     biaya_per_porsi: Math.round(hargaJual * 0.48),
     hari_jual_per_bulan: 26,
   };
+}
+
+export async function updateCapitalPlanItems({
+  capitalPlanId,
+  items,
+  hargaJual,
+  biayaPerPorsi,
+  porsiPerHari,
+  hariJualPerBulan,
+}) {
+  if (!USE_MOCK) {
+    return fetchJson(`${API_BASE_URL}/capital-plan/${capitalPlanId}/items`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        items: items.map((item) => ({
+          nama_pos: item.nama_pos,
+          tipe: item.tipe,
+          jumlah: Number(item.jumlah) || 0,
+          sumber: item.sumber || 'user',
+        })),
+        harga_jual: hargaJual,
+        biaya_per_porsi: biayaPerPorsi,
+        porsi_per_hari: porsiPerHari,
+        hari_jual_per_bulan: hariJualPerBulan,
+      }),
+    });
+  }
+  await delay(150);
+  return { items };
+}
+
+export async function approveCapitalPlan({ capitalPlanId }) {
+  if (!USE_MOCK) {
+    return fetchJson(`${API_BASE_URL}/capital-plan/${capitalPlanId}/approve`, {
+      method: 'POST',
+    });
+  }
+  await delay(150);
+  return { status: 'approved' };
 }

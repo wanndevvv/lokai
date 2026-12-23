@@ -11,12 +11,18 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import { formatRupiah, generateCapitalPlan } from '../services/api';
+import {
+  approveCapitalPlan,
+  formatRupiah,
+  generateCapitalPlan,
+  updateCapitalPlanItems,
+} from '../services/api';
 
 const SOURCE_BADGE = {
   template: 'bg-slate-100 text-slate-600',
   lokasi: 'bg-sky-50 text-sky-700',
   user: 'bg-emerald-50 text-emerald-700',
+  agen: 'bg-violet-50 text-violet-700',
 };
 
 export default function CapitalModalBox({ candidate, category }) {
@@ -26,6 +32,9 @@ export default function CapitalModalBox({ candidate, category }) {
   const [porsiPerHari, setPorsiPerHari] = useState(35);
 
   const [loading, setLoading] = useState(false);
+  const [savingApproval, setSavingApproval] = useState(false);
+  const [errorMsg, setErrorMsg] = useState(null);
+  const [capitalPlanId, setCapitalPlanId] = useState(null);
   const [planGenerated, setPlanGenerated] = useState(false);
   const [warning, setWarning] = useState(null);
   const [biayaPerPorsi, setBiayaPerPorsi] = useState(7200);
@@ -38,6 +47,7 @@ export default function CapitalModalBox({ candidate, category }) {
     e.preventDefault();
     setLoading(true);
     setApproved(false);
+    setErrorMsg(null);
     try {
       const result = await generateCapitalPlan({
         candidate,
@@ -46,13 +56,39 @@ export default function CapitalModalBox({ candidate, category }) {
         hargaJual: Number(hargaJual) || 0,
         porsiPerHari: Number(porsiPerHari) || 0,
       });
-      setItems(result.items);
-      setWarning(result.warning);
+      setCapitalPlanId(result.id || null);
+      setItems(result.items || []);
+      setWarning(result.warning || null);
       setBiayaPerPorsi(result.biaya_per_porsi);
       setHariJualPerBulan(result.hari_jual_per_bulan);
       setPlanGenerated(true);
+    } catch (err) {
+      setErrorMsg(err.message || 'Gagal menyusun alokasi modal.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleApproveCapital = async () => {
+    setSavingApproval(true);
+    setErrorMsg(null);
+    try {
+      if (capitalPlanId) {
+        await updateCapitalPlanItems({
+          capitalPlanId,
+          items,
+          hargaJual: Number(hargaJual) || 0,
+          biayaPerPorsi: Number(biayaPerPorsi) || 0,
+          porsiPerHari: Number(porsiPerHari) || 0,
+          hariJualPerBulan: Number(hariJualPerBulan) || 26,
+        });
+        await approveCapitalPlan({ capitalPlanId });
+      }
+      setApproved(true);
+    } catch (err) {
+      setErrorMsg(err.message || 'Gagal menyimpan persetujuan rencana modal.');
+    } finally {
+      setSavingApproval(false);
     }
   };
 
@@ -206,6 +242,13 @@ export default function CapitalModalBox({ candidate, category }) {
         </form>
       </div>
 
+      {errorMsg && (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          <strong className="font-bold">Terjadi kesalahan: </strong>
+          {errorMsg}
+        </div>
+      )}
+
       {planGenerated && (
         <div
           ref={exportRef}
@@ -358,10 +401,15 @@ export default function CapitalModalBox({ candidate, category }) {
               {!approved ? (
                 <button
                   type="button"
-                  onClick={() => setApproved(true)}
-                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 text-xs font-semibold text-white transition hover:bg-amber-700"
+                  onClick={handleApproveCapital}
+                  disabled={savingApproval}
+                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 text-xs font-semibold text-white transition hover:bg-amber-700 disabled:opacity-60"
                 >
-                  <CheckCircle2 className="h-4 w-4" />
+                  {savingApproval ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="h-4 w-4" />
+                  )}
                   Setujui Rencana Modal
                 </button>
               ) : (
