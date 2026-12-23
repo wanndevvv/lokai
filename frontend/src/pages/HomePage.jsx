@@ -6,7 +6,12 @@ import {
   MapPin,
   RotateCcw,
 } from 'lucide-react';
-import { getMasterData, runAnalysis } from '../services/api';
+import {
+  approveAnalysis,
+  getMasterData,
+  reviseAnalysis,
+  runAnalysis,
+} from '../services/api';
 import WizardForm from '../components/WizardForm';
 import AgentTraceLog from '../components/AgentTraceLog';
 import MedanMap from '../components/MedanMap';
@@ -25,6 +30,8 @@ export default function HomePage() {
   const [categories, setCategories] = useState([]);
   const [districts, setDistricts] = useState([]);
   const [loadingMaster, setLoadingMaster] = useState(true);
+  const [errorMsg, setErrorMsg] = useState(null);
+  const [isRevising, setIsRevising] = useState(false);
 
   const [stage, setStage] = useState('input');
   const [lastQuery, setLastQuery] = useState(null);
@@ -38,51 +45,92 @@ export default function HomePage() {
 
   useEffect(() => {
     let active = true;
-    getMasterData().then((data) => {
-      if (!active) return;
-      setCategories(data.categories);
-      setDistricts(data.districts);
-      setLoadingMaster(false);
-    });
+    getMasterData()
+      .then((data) => {
+        if (!active) return;
+        setCategories(data.categories || []);
+        setDistricts(data.districts || []);
+        setErrorMsg(null);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setErrorMsg(
+          `Gagal memuat data dari backend: ${err.message}. Pastikan server backend berjalan di port 3000.`,
+        );
+      })
+      .finally(() => {
+        if (active) setLoadingMaster(false);
+      });
     return () => {
       active = false;
     };
   }, []);
 
-  const handleStartAnalysis = async (payload, catatanRevisi = '') => {
+  const handleStartAnalysis = async (payload, catatanRevisi = '', existingAnalysisId = null) => {
     setLastQuery(payload);
+    setErrorMsg(null);
     setStage('running');
     setShowCapitalBox(false);
     setApprovedCandidate(null);
     setVisibleSteps(1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    const res = await runAnalysis({ ...payload, catatanRevisi });
-    setAnalysisResult(res);
+    try {
+      let res = null;
+      if (existingAnalysisId && catatanRevisi) {
+        res = await reviseAnalysis({
+          analysisId: existingAnalysisId,
+          catatanRevisi,
+          preferensi: payload.preferensi,
+        });
+      }
+      if (!res) {
+        res = await runAnalysis({ ...payload, catatanRevisi });
+      }
 
-    // Animate step-by-step agent execution trace so judges can clearly watch tool calling
-    const total = res.agent_steps.length;
-    for (let i = 1; i <= total; i += 1) {
-      setVisibleSteps(i);
-      // eslint-disable-next-line no-await-in-loop
-      await new Promise((resolve) => setTimeout(resolve, 420));
+      setAnalysisResult(res);
+
+      // Animate step-by-step agent execution trace so judges can clearly watch tool calling
+      const total = res.agent_steps.length;
+      for (let i = 1; i <= total; i += 1) {
+        setVisibleSteps(i);
+        // eslint-disable-next-line no-await-in-loop
+        await new Promise((resolve) => setTimeout(resolve, 420));
+      }
+
+      setSelectedCandidateId(res.candidates[0]?.id || null);
+      setMobileTab('list');
+      setStage('review');
+    } catch (err) {
+      setErrorMsg(err.message || 'Gagal menjalankan analisis agen AI.');
+      setStage(analysisResult && existingAnalysisId ? 'review' : 'input');
+    } finally {
+      setIsRevising(false);
     }
-
-    setSelectedCandidateId(res.candidates[0]?.id || null);
-    setMobileTab('list');
-    setStage('review');
   };
 
   const handleRevise = (note) => {
     if (!lastQuery) return;
-    handleStartAnalysis(lastQuery, note);
+    setIsRevising(true);
+    handleStartAnalysis(lastQuery, note, analysisResult?.analysis?.id || null);
   };
 
-  const handleApprove = (candidate) => {
+  const handleApprove = async (candidate) => {
     if (!candidate) return;
-    setApprovedCandidate(candidate);
-    setStage('approved');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setErrorMsg(null);
+    try {
+      if (analysisResult?.analysis?.id) {
+        await approveAnalysis({
+          analysisId: analysisResult.analysis.id,
+          candidateId: candidate.id,
+        });
+      }
+      setApprovedCandidate(candidate);
+      setStage('approved');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      setErrorMsg(err.message || 'Gagal menyetujui lokasi terpilih.');
+    }
   };
 
   const handleOpenCapital = () => {
@@ -204,6 +252,13 @@ export default function HomePage() {
           stage === 'review' ? 'pb-28 sm:pb-10' : 'pb-12'
         }`}
       >
+        {errorMsg && (
+          <div className="mb-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            <strong className="font-bold">Terjadi kesalahan: </strong>
+            {errorMsg}
+          </div>
+        )}
+
         {loadingMaster ? (
           <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
             Memuat data wilayah Kota Medan...
@@ -315,6 +370,7 @@ export default function HomePage() {
                   onSelectCandidate={setSelectedCandidateId}
                   onApprove={handleApprove}
                   onRevise={handleRevise}
+                  isRevising={isRevising}
                 />
                 <div className="lg:hidden">
                   <AgentTraceLog
