@@ -1,0 +1,430 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { getOrCreateGuestUser, prisma } from '../config/db.js';
+import { callAiAnalyze } from '../services/aiClient.js';
+import {
+  buildAnalyzePayload,
+  serializeAgentStep,
+  serializeCandidate,
+  serializeCapitalPlan,
+  serializeCategory,
+  serializeDistrict,
+} from '../services/aiAdapter.js';
+
+const router = Router();
+
+const createAnalysisSchema = z.object({
+  category_id: z.coerce.number().int().positive(),
+  district_id: z.coerce.number().int().positive(),
+  preferensi: z.record(z.any()).default({}),
+  catatan_revisi: z.string().optional().nullable(),
+});
+
+const reviseSchema = z.object({
+  catatan_revisi: z.string().trim().min(1, 'Catatan revisi tidak boleh kosong'),
+  preferensi: z.record(z.any()).optional(),
+});
+
+const approveSchema = z.object({
+  candidate_id: z.coerce.number().int().positive(),
+});
+
+async function runAnalysisPipeline({ analysis, category, district, preferensi, catatanRevisi }) {
+  const locations = await prisma.location.findMany({
+    where: { districtId: district.id },
+    include: { businesses: true },
+    orderBy: { id: 'asc' },
+  });
+
+  const payload = buildAnalyzePayload({
+    category,
+    district,
+    preferensi,
+    catatanRevisi,
+    locations,
+  });
+
+  const aiResult = await callAiAnalyze(payload);
+  const rawCandidates = Array.isArray(aiResult.candidates) ? aiResult.candidates : [];
+  const rawSteps = Array.isArray(aiResult.agent_steps) ? aiResult.agent_steps : [];
+
+  // Tambah langkah terakhir HITL untuk ditampilkan di AgentTraceLog
+  const hitlStep = {
+    urutan: rawSteps.length + 1,
+    nama_tool: 'request_human_approval',
+    input: { gerbang: 'rencana', total_kandidat: rawCandidates.length },
+    output: {
+      status: 'waiting_user_selection',
+      pesan: 'Silakan pilih 1 lokasi terbaik atau minta revisi.',
+    },
+    status: 'menunggu',
+  };
+
+  const saved = await prisma.$transaction(async (tx) => {
+    // Jika ini revisi, bersihkan kandidat & langkah lama agar 1 analisis punya Top 3 aktif terbaru
+    await tx.candidate.deleteMany({ where: { analysisId: analysis.id } });
+    await tx.agentStep.deleteMany({ where: { analysisId: analysis.id } });
+
+    const createdCandidates = [];
+    for (const c of rawCandidates) {
+      const created = await tx.candidate.create({
+        data: {
+          analysisId: analysis.id,
+          locationId: c.location_id,
+          peringkat: c.peringkat,
+          skorTotal: c.skor_total,
+          rincianSkor: c.rincian_skor || {},
+          alasan: c.alasan || '',
+          dipilih: c.peringkat === 1,
+        },
+        include: {
+          location: {
+            include: { businesses: true },
+          },
+        },
+      });
+      createdCandidates.push(created);
+    }
+
+    const allStepsToSave = [...rawSteps, hitlStep];
+    const createdSteps = [];
+    for (const s of allStepsToSave) {
+      const created = await tx.agentStep.create({
+        data: {
+          analysisId: analysis.id,
+          urutan: s.urutan,
+          namaTool: s.nama_tool,
+          input: s.input || {},
+          output: s.output || {},
+          status: s.status || 'ok',
+        },
+      });
+      createdSteps.push(created);
+    }
+
+    const approval = await tx.approval.create({
+      data: {
+        analysisId: analysis.id,
+        gerbang: 'rencana',
+        isi: {
+          catatan_revisi: catatanRevisi || null,
+          candidate_ids: createdCandidates.map((c) => c.id),
+          top_3: createdCandidates.map((c) => ({
+            candidate_id: c.id,
+            location_id: c.locationId,
+            peringkat: c.peringkat,
+            nama_jalan: c.location?.namaJalan,
+            skor_topsis: Number(c.skorTotal),
+          })),
+        },
+        status: 'pending',
+      },
+    });
+
+    const updatedAnalysis = await tx.analysis.update({
+      where: { id: analysis.id },
+      data: {
+        preferensi,
+        catatanRevisi: catatanRevisi || null,
+        status: 'menunggu_persetujuan',
+      },
+    });
+
+    return { updatedAnalysis, createdCandidates, createdSteps, approval };
+  });
+
+  return {
+    analysis: {
+      id: saved.updatedAnalysis.id,
+      category: serializeCategory(category),
+      district: serializeDistrict(district),
+      preferensi: saved.updatedAnalysis.preferensi,
+      catatan_revisi: saved.updatedAnalysis.catatanRevisi,
+      status: saved.updatedAnalysis.status,
+      created_at: saved.updatedAnalysis.createdAt,
+    },
+    candidates: saved.createdCandidates.map((c) => serializeCandidate(c, category.id)),
+    agent_steps: saved.createdSteps.map(serializeAgentStep),
+    approval: {
+      id: saved.approval.id,
+      gerbang: saved.approval.gerbang,
+      status: saved.approval.status,
+      isi: saved.approval.isi,
+      catatan_revisi: saved.approval.catatanRevisi,
+      decided_at: saved.approval.decidedAt,
+    },
+  };
+}
+
+// POST /api/analyses — Mulai analisis lokasi baru via AI Service
+router.post('/', async (req, res, next) => {
+  try {
+    const parsed = createAnalysisSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: 'Payload analisis tidak valid',
+        details: parsed.error.flatten(),
+      });
+    }
+
+    const { category_id, district_id, preferensi, catatan_revisi } = parsed.data;
+
+    const [guestUser, category, district] = await Promise.all([
+      getOrCreateGuestUser(),
+      prisma.category.findUnique({ where: { id: category_id } }),
+      prisma.district.findUnique({ where: { id: district_id } }),
+    ]);
+
+    if (!category) {
+      return res.status(404).json({ error: `Kategori id=${category_id} tidak ditemukan` });
+    }
+    if (!district) {
+      return res.status(404).json({ error: `Kecamatan id=${district_id} tidak ditemukan` });
+    }
+
+    const analysis = await prisma.analysis.create({
+      data: {
+        userId: guestUser.id,
+        categoryId: category.id,
+        districtId: district.id,
+        preferensi,
+        catatanRevisi: catatan_revisi || null,
+        status: 'menunggu_persetujuan',
+      },
+    });
+
+    const result = await runAnalysisPipeline({
+      analysis,
+      category,
+      district,
+      preferensi,
+      catatanRevisi: catatan_revisi || null,
+    });
+
+    return res.status(201).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/analyses/:id — Ambil detail analisis lengkap
+router.get('/:id', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'ID analisis harus berupa angka positif' });
+    }
+
+    const analysis = await prisma.analysis.findUnique({
+      where: { id },
+      include: {
+        category: true,
+        district: true,
+        candidates: {
+          orderBy: { peringkat: 'asc' },
+          include: {
+            location: { include: { businesses: true } },
+            capitalPlan: { include: { costItems: { orderBy: { id: 'asc' } } } },
+          },
+        },
+        agentSteps: { orderBy: { urutan: 'asc' } },
+        approvals: { orderBy: { id: 'desc' } },
+      },
+    });
+
+    if (!analysis) {
+      return res.status(404).json({ error: `Analisis id=${id} tidak ditemukan` });
+    }
+
+    const chosen = analysis.candidates.find((c) => c.dipilih);
+
+    res.json({
+      analysis: {
+        id: analysis.id,
+        category: serializeCategory(analysis.category),
+        district: serializeDistrict(analysis.district),
+        preferensi: analysis.preferensi,
+        catatan_revisi: analysis.catatanRevisi,
+        status: analysis.status,
+        created_at: analysis.createdAt,
+      },
+      candidates: analysis.candidates.map((c) => serializeCandidate(c, analysis.categoryId)),
+      agent_steps: analysis.agentSteps.map(serializeAgentStep),
+      approvals: analysis.approvals.map((a) => ({
+        id: a.id,
+        gerbang: a.gerbang,
+        status: a.status,
+        isi: a.isi,
+        catatan_revisi: a.catatanRevisi,
+        decided_at: a.decidedAt,
+      })),
+      capital_plan: chosen?.capitalPlan ? serializeCapitalPlan(chosen.capitalPlan) : null,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/analyses/:id/revise — Minta agen mencari ulang dengan catatan revisi (HITL)
+router.post('/:id/revise', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'ID analisis harus berupa angka positif' });
+    }
+
+    const parsed = reviseSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: 'Payload revisi tidak valid',
+        details: parsed.error.flatten(),
+      });
+    }
+
+    const analysis = await prisma.analysis.findUnique({
+      where: { id },
+      include: { category: true, district: true },
+    });
+
+    if (!analysis) {
+      return res.status(404).json({ error: `Analisis id=${id} tidak ditemukan` });
+    }
+
+    // Tandai approval pending gerbang rencana sebelumnya sebagai revised
+    await prisma.approval.updateMany({
+      where: {
+        analysisId: id,
+        gerbang: 'rencana',
+        status: 'pending',
+      },
+      data: {
+        status: 'revised',
+        catatanRevisi: parsed.data.catatan_revisi,
+        decidedAt: new Date(),
+      },
+    });
+
+    const nextPreferensi = parsed.data.preferensi
+      ? { ...(analysis.preferensi || {}), ...parsed.data.preferensi }
+      : analysis.preferensi || {};
+
+    const result = await runAnalysisPipeline({
+      analysis,
+      category: analysis.category,
+      district: analysis.district,
+      preferensi: nextPreferensi,
+      catatanRevisi: parsed.data.catatan_revisi,
+    });
+
+    return res.json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/analyses/:id/approve — Setujui 1 kandidat lokasi (HITL gerbang rencana)
+router.post('/:id/approve', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'ID analisis harus berupa angka positif' });
+    }
+
+    const parsed = approveSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: 'Payload persetujuan tidak valid',
+        details: parsed.error.flatten(),
+      });
+    }
+
+    const { candidate_id } = parsed.data;
+
+    const analysis = await prisma.analysis.findUnique({
+      where: { id },
+      include: { category: true, district: true, candidates: true },
+    });
+
+    if (!analysis) {
+      return res.status(404).json({ error: `Analisis id=${id} tidak ditemukan` });
+    }
+
+    const targetCandidate = analysis.candidates.find((c) => c.id === candidate_id);
+    if (!targetCandidate) {
+      return res.status(404).json({
+        error: `Kandidat id=${candidate_id} bukan bagian dari analisis id=${id}`,
+      });
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      await tx.candidate.updateMany({
+        where: { analysisId: id },
+        data: { dipilih: false },
+      });
+
+      const chosen = await tx.candidate.update({
+        where: { id: candidate_id },
+        data: { dipilih: true },
+        include: { location: { include: { businesses: true } } },
+      });
+
+      const pendingApproval = await tx.approval.findFirst({
+        where: { analysisId: id, gerbang: 'rencana', status: 'pending' },
+        orderBy: { id: 'desc' },
+      });
+
+      const approval = pendingApproval
+        ? await tx.approval.update({
+            where: { id: pendingApproval.id },
+            data: {
+              status: 'approved',
+              decidedAt: new Date(),
+              isi: {
+                ...(pendingApproval.isi || {}),
+                selected_candidate_id: chosen.id,
+                selected_location_id: chosen.locationId,
+              },
+            },
+          })
+        : await tx.approval.create({
+            data: {
+              analysisId: id,
+              gerbang: 'rencana',
+              status: 'approved',
+              decidedAt: new Date(),
+              isi: {
+                selected_candidate_id: chosen.id,
+                selected_location_id: chosen.locationId,
+              },
+            },
+          });
+
+      const updatedAnalysis = await tx.analysis.update({
+        where: { id },
+        data: { status: 'disetujui' },
+      });
+
+      return { updatedAnalysis, chosen, approval };
+    });
+
+    res.json({
+      analysis: {
+        id: updated.updatedAnalysis.id,
+        status: updated.updatedAnalysis.status,
+        category: serializeCategory(analysis.category),
+        district: serializeDistrict(analysis.district),
+      },
+      selected_candidate: serializeCandidate(updated.chosen, analysis.categoryId),
+      approval: {
+        id: updated.approval.id,
+        gerbang: updated.approval.gerbang,
+        status: updated.approval.status,
+        decided_at: updated.approval.decidedAt,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+export default router;
