@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { prisma } from '../config/db.js';
 import { callAiCapitalPlan } from '../services/aiClient.js';
 import { serializeCapitalPlan, toNumber } from '../services/aiAdapter.js';
-import { computeCapitalMetrics } from '../services/capitalService.js';
+import { buildCapitalWarnings, computeCapitalMetrics } from '../services/capitalService.js';
 
 const router = Router();
 
@@ -29,6 +29,7 @@ const updateItemsSchema = z.object({
     )
     .min(1),
   harga_jual: z.coerce.number().int().positive().optional(),
+  modal_user: z.coerce.number().int().min(0).optional(),
   biaya_per_porsi: z.coerce.number().int().min(0).optional(),
   porsi_per_hari: z.coerce.number().int().positive().optional(),
   hari_jual_per_bulan: z.coerce.number().int().min(1).max(31).optional(),
@@ -71,6 +72,14 @@ router.post('/', async (req, res, next) => {
       return res.status(404).json({ error: `Kandidat id=${candidate_id} tidak ditemukan` });
     }
 
+    // HITL Guard: rencana modal hanya boleh dibuat untuk lokasi yang sudah disetujui
+    if (!candidate.dipilih || !['disetujui', 'selesai'].includes(candidate.analysis.status)) {
+      return res.status(409).json({
+        error:
+          'Rencana modal hanya dapat dibuat untuk kandidat lokasi yang sudah Anda setujui terlebih dahulu (HITL gerbang rencana).',
+      });
+    }
+
     const category = candidate.analysis.category;
     const aiPayload = {
       category: {
@@ -102,7 +111,7 @@ router.post('/', async (req, res, next) => {
     const items = Array.isArray(aiPlan.items) ? aiPlan.items : [];
     const biayaPerPorsi = toNumber(aiPlan.biaya_per_porsi, Math.round(harga_jual * 0.6));
     const hariJual = toNumber(aiPlan.hari_jual_per_bulan, hari_jual_per_bulan);
-    const warnings = Array.isArray(aiPlan.warning) ? aiPlan.warning : [];
+    const aiWarnings = Array.isArray(aiPlan.warning) ? aiPlan.warning : [];
 
     const metrics = computeCapitalMetrics({
       items,
@@ -110,6 +119,16 @@ router.post('/', async (req, res, next) => {
       biayaPerPorsi,
       porsiPerHari: porsi_per_hari,
       hariJualPerBulan: hariJual,
+    });
+
+    const warnings = buildCapitalWarnings({
+      modalUser: modal_user,
+      modalAwal: metrics.modalAwal,
+      biayaBulanan: metrics.biayaBulanan,
+      hargaJual: harga_jual,
+      biayaPerPorsi,
+      sewaPerBulan: toNumber(candidate.location.sewaPerBulan),
+      extraWarnings: aiWarnings,
     });
 
     const saved = await prisma.$transaction(async (tx) => {
@@ -218,11 +237,15 @@ router.put('/:id/items', async (req, res, next) => {
       });
     }
 
-    const existing = await prisma.capitalPlan.findUnique({ where: { id } });
+    const existing = await prisma.capitalPlan.findUnique({
+      where: { id },
+      include: { candidate: { include: { location: true } } },
+    });
     if (!existing) {
       return res.status(404).json({ error: `Capital plan id=${id} tidak ditemukan` });
     }
 
+    const modalUser = parsed.data.modal_user ?? toNumber(existing.modalUser);
     const hargaJual = parsed.data.harga_jual ?? toNumber(existing.hargaJual);
     const biayaPerPorsi = parsed.data.biaya_per_porsi ?? toNumber(existing.biayaPerPorsi);
     const porsiPerHari = parsed.data.porsi_per_hari ?? existing.porsiPerHari;
@@ -234,6 +257,15 @@ router.put('/:id/items', async (req, res, next) => {
       biayaPerPorsi,
       porsiPerHari,
       hariJualPerBulan,
+    });
+
+    const warnings = buildCapitalWarnings({
+      modalUser,
+      modalAwal: metrics.modalAwal,
+      biayaBulanan: metrics.biayaBulanan,
+      hargaJual,
+      biayaPerPorsi,
+      sewaPerBulan: toNumber(existing.candidate?.location?.sewaPerBulan),
     });
 
     const updated = await prisma.$transaction(async (tx) => {
@@ -251,6 +283,7 @@ router.put('/:id/items', async (req, res, next) => {
       await tx.capitalPlan.update({
         where: { id },
         data: {
+          modalUser: BigInt(modalUser),
           hargaJual: BigInt(hargaJual),
           biayaPerPorsi: BigInt(biayaPerPorsi),
           porsiPerHari,
@@ -259,7 +292,16 @@ router.put('/:id/items', async (req, res, next) => {
           labaPerBulan: metrics.labaPerBulan,
           bepPorsiPerBulan: metrics.bepPorsiPerBulan,
           balikModalBulan: metrics.balikModalBulan,
+          warning: warnings,
+          // Setiap edit manual wajib ditinjau ulang sebelum kembali approved
+          status: 'draft',
         },
+      });
+
+      // Jika analisis sebelumnya sudah selesai, kembalikan ke disetujui karena modal berubah
+      await tx.analysis.updateMany({
+        where: { id: existing.candidate.analysisId, status: 'selesai' },
+        data: { status: 'disetujui' },
       });
 
       return tx.capitalPlan.findUnique({
@@ -284,11 +326,24 @@ router.post('/:id/approve', async (req, res, next) => {
 
     const existing = await prisma.capitalPlan.findUnique({
       where: { id },
-      include: { candidate: true, costItems: { orderBy: { id: 'asc' } } },
+      include: {
+        candidate: { include: { analysis: true } },
+        costItems: { orderBy: { id: 'asc' } },
+      },
     });
 
     if (!existing) {
       return res.status(404).json({ error: `Capital plan id=${id} tidak ditemukan` });
+    }
+
+    if (
+      !existing.candidate.dipilih ||
+      !['disetujui', 'selesai'].includes(existing.candidate.analysis.status)
+    ) {
+      return res.status(409).json({
+        error:
+          'Rencana modal tidak dapat disetujui karena kandidat lokasi terkait belum disetujui pada gerbang rencana.',
+      });
     }
 
     const updated = await prisma.$transaction(async (tx) => {

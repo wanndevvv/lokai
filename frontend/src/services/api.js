@@ -1,7 +1,7 @@
 // LOKAI API Service
 // Set VITE_USE_MOCK=false and VITE_API_BASE_URL=http://localhost:3000/api when backend is ready.
 
-const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false';
+export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -618,6 +618,7 @@ export async function generateCapitalPlan({ candidate, category, modalUser, harg
 export async function updateCapitalPlanItems({
   capitalPlanId,
   items,
+  modalUser,
   hargaJual,
   biayaPerPorsi,
   porsiPerHari,
@@ -633,6 +634,7 @@ export async function updateCapitalPlanItems({
           jumlah: Number(item.jumlah) || 0,
           sumber: item.sumber || 'user',
         })),
+        ...(modalUser !== undefined ? { modal_user: modalUser } : {}),
         harga_jual: hargaJual,
         biaya_per_porsi: biayaPerPorsi,
         porsi_per_hari: porsiPerHari,

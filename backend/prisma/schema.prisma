@@ -148,7 +148,7 @@ model CapitalPlan {
   hariJualPerBulan Int      @default(26) @map("hari_jual_per_bulan") @db.SmallInt
   modalAwal        BigInt   @map("modal_awal")
   labaPerBulan     BigInt   @map("laba_per_bulan")
-  bepPorsiPerBulan Int      @map("bep_porsi_per_bulan")
+  bepPorsiPerBulan Int?     @map("bep_porsi_per_bulan")
   balikModalBulan  Decimal? @map("balik_modal_bulan") @db.Decimal(10, 2)
   catatanAgen      String?  @map("catatan_agen") @db.Text
   warning          Json?

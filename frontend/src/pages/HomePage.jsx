@@ -11,6 +11,7 @@ import {
   getMasterData,
   reviseAnalysis,
   runAnalysis,
+  USE_MOCK,
 } from '../services/api';
 import WizardForm from '../components/WizardForm';
 import AgentTraceLog from '../components/AgentTraceLog';
@@ -32,6 +33,8 @@ export default function HomePage() {
   const [loadingMaster, setLoadingMaster] = useState(true);
   const [errorMsg, setErrorMsg] = useState(null);
   const [isRevising, setIsRevising] = useState(false);
+  const [isApproving, setIsApproving] = useState(false);
+  const requestIdRef = useRef(0);
 
   const [stage, setStage] = useState('input');
   const [lastQuery, setLastQuery] = useState(null);
@@ -67,6 +70,9 @@ export default function HomePage() {
   }, []);
 
   const handleStartAnalysis = async (payload, catatanRevisi = '', existingAnalysisId = null) => {
+    const reqId = requestIdRef.current + 1;
+    requestIdRef.current = reqId;
+
     setLastQuery(payload);
     setErrorMsg(null);
     setStage('running');
@@ -88,35 +94,51 @@ export default function HomePage() {
         res = await runAnalysis({ ...payload, catatanRevisi });
       }
 
+      if (requestIdRef.current !== reqId) return;
       setAnalysisResult(res);
 
-      // Animate step-by-step agent execution trace so judges can clearly watch tool calling
+      // Animate step-by-step agent execution trace (playback of completed steps)
       const total = res.agent_steps.length;
       for (let i = 1; i <= total; i += 1) {
+        if (requestIdRef.current !== reqId) return;
         setVisibleSteps(i);
         // eslint-disable-next-line no-await-in-loop
-        await new Promise((resolve) => setTimeout(resolve, 420));
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }
+
+      if (requestIdRef.current !== reqId) return;
+
+      if (!res.candidates || res.candidates.length === 0) {
+        setErrorMsg(
+          'Tidak ditemukan lokasi yang memenuhi kriteria filter Anda. Coba naikkan batas sewa atau ubah preferensi.',
+        );
+        setStage('input');
+        return;
       }
 
       setSelectedCandidateId(res.candidates[0]?.id || null);
       setMobileTab('list');
       setStage('review');
     } catch (err) {
+      if (requestIdRef.current !== reqId) return;
       setErrorMsg(err.message || 'Gagal menjalankan analisis agen AI.');
       setStage(analysisResult && existingAnalysisId ? 'review' : 'input');
     } finally {
-      setIsRevising(false);
+      if (requestIdRef.current === reqId) {
+        setIsRevising(false);
+      }
     }
   };
 
   const handleRevise = (note) => {
-    if (!lastQuery) return;
+    if (!lastQuery || isRevising) return;
     setIsRevising(true);
     handleStartAnalysis(lastQuery, note, analysisResult?.analysis?.id || null);
   };
 
   const handleApprove = async (candidate) => {
-    if (!candidate) return;
+    if (!candidate || isApproving) return;
+    setIsApproving(true);
     setErrorMsg(null);
     try {
       if (analysisResult?.analysis?.id) {
@@ -130,6 +152,8 @@ export default function HomePage() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       setErrorMsg(err.message || 'Gagal menyetujui lokasi terpilih.');
+    } finally {
+      setIsApproving(false);
     }
   };
 
@@ -141,7 +165,11 @@ export default function HomePage() {
   };
 
   const handleReset = () => {
+    requestIdRef.current += 1;
     setStage('input');
+    setErrorMsg(null);
+    setIsRevising(false);
+    setIsApproving(false);
     setAnalysisResult(null);
     setApprovedCandidate(null);
     setShowCapitalBox(false);
@@ -212,8 +240,13 @@ export default function HomePage() {
             })}
           </nav>
 
-          {/* Reset Button */}
+          {/* Mode Badge & Reset Button */}
           <div className="flex items-center gap-2">
+            {USE_MOCK && (
+              <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-800">
+                Mode Simulasi
+              </span>
+            )}
             {stage !== 'input' && (
               <button
                 type="button"
@@ -350,6 +383,7 @@ export default function HomePage() {
                   selectedCandidateId={selectedCandidateId}
                   onSelectCandidate={setSelectedCandidateId}
                   districtName={analysisResult.analysis.district.nama_kecamatan}
+                  visible={mobileTab === 'map'}
                 />
                 <AgentTraceLog
                   steps={analysisResult.agent_steps}

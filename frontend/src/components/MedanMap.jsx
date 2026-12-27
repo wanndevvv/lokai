@@ -3,7 +3,7 @@ import L from 'leaflet';
 import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
 import { formatRupiah } from '../services/api';
 
-function FitBounds({ candidates, selectedCandidateId }) {
+function FitBounds({ candidates, selectedCandidateId, visible }) {
   const map = useMap();
 
   useEffect(() => {
@@ -11,7 +11,7 @@ function FitBounds({ candidates, selectedCandidateId }) {
       map.invalidateSize();
     }, 150);
     return () => clearTimeout(timer);
-  }, [map]);
+  }, [map, visible]);
 
   useEffect(() => {
     if (!candidates.length) return;
@@ -79,6 +79,7 @@ export default function MedanMap({
   selectedCandidateId,
   onSelectCandidate,
   districtName = 'Kota Medan',
+  visible = true,
 }) {
   const defaultCenter = useMemo(() => {
     if (candidates.length) {
@@ -117,7 +118,7 @@ export default function MedanMap({
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
-          <FitBounds candidates={candidates} selectedCandidateId={selectedCandidateId} />
+          <FitBounds candidates={candidates} selectedCandidateId={selectedCandidateId} visible={visible} />
 
           {candidates.map((cand) => {
             const isSelected = cand.id === selectedCandidateId;

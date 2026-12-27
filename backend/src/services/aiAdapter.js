@@ -22,12 +22,18 @@ export function toNumber(value, fallback = 0) {
  * ke format yang diharapkan AI Service ({ target_pasar, budget_sewa_max, prioritas, min_sewa_bulan }).
  */
 export function mapPreferensiToAi(rawPrefs = {}, catatanRevisi = '') {
-  const targets = Array.isArray(rawPrefs.targets) ? rawPrefs.targets : [];
-  let targetPasar = rawPrefs.target_pasar || 'campuran';
+  const validTargets = ['kampus', 'sekolah', 'kantor'];
+  const rawTargets = Array.isArray(rawPrefs.targets)
+    ? rawPrefs.targets
+    : Array.isArray(rawPrefs.target_pasars)
+      ? rawPrefs.target_pasars
+      : [];
+  const targetPasars = [...new Set(rawTargets.filter((t) => validTargets.includes(t)))];
 
+  let targetPasar = rawPrefs.target_pasar || 'campuran';
   if (!rawPrefs.target_pasar) {
-    if (targets.length === 1 && ['kampus', 'sekolah', 'kantor'].includes(targets[0])) {
-      targetPasar = targets[0];
+    if (targetPasars.length === 1) {
+      targetPasar = targetPasars[0];
     } else {
       targetPasar = 'campuran';
     }
@@ -54,6 +60,7 @@ export function mapPreferensiToAi(rawPrefs = {}, catatanRevisi = '') {
 
   return {
     target_pasar: targetPasar,
+    target_pasars: targetPasars,
     budget_sewa_max: budgetSewaMax,
     prioritas,
     ...(minSewaBulan !== null ? { min_sewa_bulan: minSewaBulan } : {}),
@@ -123,7 +130,9 @@ export function buildUiScoreBreakdown(rincianSkor = {}) {
  */
 export function mapAgentStepStatusToUi(status) {
   if (status === 'ok' || status === 'selesai') return 'selesai';
+  if (status === 'warning') return 'warning';
   if (status === 'menunggu') return 'menunggu';
+  if (status === 'skipped') return 'skipped';
   return 'error';
 }
 
@@ -206,6 +215,11 @@ export function serializeCandidate(cand, categoryId = null) {
 }
 
 export function serializeAgentStep(step) {
+  const durationMs =
+    step.output?.duration_ms !== undefined && step.output?.duration_ms !== null
+      ? toNumber(step.output.duration_ms, null)
+      : null;
+
   return {
     id: step.id,
     urutan: step.urutan,
@@ -213,7 +227,7 @@ export function serializeAgentStep(step) {
     label: getAgentStepLabel(step.namaTool),
     status: mapAgentStepStatusToUi(step.status),
     raw_status: step.status,
-    duration_ms: step.output?.duration_ms ?? 350,
+    duration_ms: durationMs,
     input: step.input,
     output: step.output,
     created_at: step.createdAt,
@@ -228,25 +242,41 @@ export function serializeCapitalPlan(plan) {
       ? [String(plan.warning)]
       : [];
 
+  const costItems = plan.costItems || [];
+  const totalBulanan = costItems
+    .filter((i) => i.tipe === 'bulanan')
+    .reduce((sum, i) => sum + toNumber(i.jumlah), 0);
+  const modalAwal = toNumber(plan.modalAwal);
+  const modalUser = toNumber(plan.modalUser);
+  const hargaJual = toNumber(plan.hargaJual);
+  const biayaPerPorsi = toNumber(plan.biayaPerPorsi);
+  const marginPerPorsi = hargaJual - biayaPerPorsi;
+  const bepTercapai = marginPerPorsi > 0 && plan.bepPorsiPerBulan !== null;
+  const totalKebutuhanBulan1 = modalAwal + totalBulanan;
+
   return {
     id: plan.id,
     candidate_id: plan.candidateId,
     deskripsi_usaha: plan.deskripsiUsaha,
-    modal_user: toNumber(plan.modalUser),
-    harga_jual: toNumber(plan.hargaJual),
-    biaya_per_porsi: toNumber(plan.biayaPerPorsi),
+    modal_user: modalUser,
+    harga_jual: hargaJual,
+    biaya_per_porsi: biayaPerPorsi,
     porsi_per_hari: plan.porsiPerHari,
     hari_jual_per_bulan: plan.hariJualPerBulan,
-    modal_awal: toNumber(plan.modalAwal),
+    modal_awal: modalAwal,
+    total_bulanan: totalBulanan,
+    total_kebutuhan_bulan_1: totalKebutuhanBulan1,
+    selisih_modal: modalUser - totalKebutuhanBulan1,
     laba_per_bulan: toNumber(plan.labaPerBulan),
-    bep_porsi_per_bulan: plan.bepPorsiPerBulan,
+    bep_tercapai: bepTercapai,
+    bep_porsi_per_bulan: bepTercapai ? plan.bepPorsiPerBulan : null,
     balik_modal_bulan: plan.balikModalBulan !== null ? toNumber(plan.balikModalBulan) : null,
     catatan_agen: plan.catatanAgen,
     warning: warnings.length > 0 ? warnings.join(' ') : null,
     warnings,
     status: plan.status,
     created_at: plan.createdAt,
-    items: (plan.costItems || []).map((item) => ({
+    items: costItems.map((item) => ({
       id: item.id,
       capital_plan_id: item.capitalPlanId,
       nama_pos: item.namaPos,
