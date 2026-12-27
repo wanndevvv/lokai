@@ -30,3 +30,6 @@ pnpm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local design notes (tidak dipush ke GitHub)
+DESIGN.md
