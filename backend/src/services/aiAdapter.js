@@ -8,7 +8,7 @@ const STEP_LABELS = {
   topsis_ranking: 'Meranking seluruh lokasi dengan metode TOPSIS & memilih Top 3',
   compose_reasoning: 'Menyusun penjelasan bisnis berbasis data AHP & TOPSIS',
   finalize_candidates: 'Menyelesaikan daftar 3 kandidat lokasi terbaik',
-  request_human_approval: 'Menahan finalisasi — menunggu persetujuan Anda (HITL)',
+  request_human_approval: 'Menahan finalisasi: menunggu persetujuan Anda (HITL)',
 };
 
 export function toNumber(value, fallback = 0) {

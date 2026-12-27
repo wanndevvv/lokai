@@ -1,16 +1,6 @@
 import { useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
-import {
-  Building2,
-  CheckCircle2,
-  Download,
-  GraduationCap,
-  Loader2,
-  MapPin,
-  School,
-  Store,
-  Users,
-} from 'lucide-react';
+import { Check, Download, Loader2 } from 'lucide-react';
 import { formatRupiah } from '../services/api';
 
 const METRIC_LABELS = [
@@ -33,6 +23,11 @@ export default function ExportCard({ analysis, candidate, onOpenCapital }) {
     year: 'numeric',
   });
 
+  const proximityLabels = [];
+  if (loc.dekat_kampus) proximityLabels.push('Dekat kampus');
+  if (loc.dekat_sekolah) proximityLabels.push('Dekat sekolah');
+  if (loc.dekat_kantor) proximityLabels.push('Dekat kantor');
+
   const handleExportPng = async () => {
     if (!cardRef.current) return;
     setExporting(true);
@@ -42,7 +37,7 @@ export default function ExportCard({ analysis, candidate, onOpenCapital }) {
       const dataUrl = await toPng(cardRef.current, {
         cacheBust: true,
         pixelRatio: 2,
-        backgroundColor: '#ffffff',
+        backgroundColor: '#FFFFFF',
       });
       const link = document.createElement('a');
       link.download = `LOKAI-Rekomendasi-${analysis.district.nama_kecamatan.replace(/\s+/g, '-')}.png`;
@@ -51,26 +46,22 @@ export default function ExportCard({ analysis, candidate, onOpenCapital }) {
       setExported(true);
     } catch (err) {
       console.error('Gagal export PNG:', err);
-      setExportError('Gagal mengunduh gambar PNG. Silakan coba lagi atau gunakan browser desktop.');
+      setExportError('Gagal mengunduh gambar PNG. Silakan coba lagi.');
     } finally {
       setExporting(false);
     }
   };
 
   return (
-    <section className="mx-auto w-full max-w-3xl space-y-5">
-      {/* Success Header */}
-      <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 sm:flex-row sm:items-center sm:p-5">
-        <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
-            <CheckCircle2 className="h-5 w-5" />
-          </span>
+    <div className="space-y-4">
+      {/* Status Banner */}
+      <div className="flex flex-col gap-3 rounded-lg border border-[#1F3E24]/25 bg-[#DCEFC4] p-4">
+        <div className="flex items-start gap-2.5">
+          <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#1F3E24]" aria-hidden="true" />
           <div>
-            <h2 className="text-sm font-bold text-emerald-950 sm:text-base">
-              Lokasi berhasil disetujui &amp; dikunci!
-            </h2>
-            <p className="text-xs text-emerald-800/90">
-              Simpan ringkasan ini sebagai gambar PNG ke perangkatmu.
+            <h1 className="text-sm font-bold text-[#1F3E24]">Lokasi disetujui &amp; dikunci</h1>
+            <p className="mt-0.5 text-xs text-[#142318]/80">
+              Kartu ringkasan siap diunduh sebagai gambar PNG untuk dibagikan ke WhatsApp.
             </p>
           </div>
         </div>
@@ -78,182 +69,152 @@ export default function ExportCard({ analysis, candidate, onOpenCapital }) {
           type="button"
           onClick={handleExportPng}
           disabled={exporting}
-          className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700 disabled:opacity-60 sm:w-auto"
+          className="lokai-btn-primary inline-flex min-h-[44px] w-full items-center justify-center gap-2 px-4 text-xs font-semibold disabled:opacity-60"
         >
           {exporting ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           ) : (
-            <Download className="h-4 w-4" />
+            <Download className="h-4 w-4" aria-hidden="true" />
           )}
           {exported ? 'Unduh Ulang PNG' : 'Export Gambar (PNG)'}
         </button>
       </div>
 
       {exportError && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div
+          role="alert"
+          className="rounded-lg border border-[#B91C1C]/30 bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#B91C1C]"
+        >
           {exportError}
         </div>
       )}
 
-      {/* Printable / Exportable Visual Card */}
+      {/* Printable 4:5 Business Summary Card (ready for WhatsApp) */}
       <div
         ref={cardRef}
-        className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
+        className="lokai-elev-1 flex aspect-[4/5] w-full flex-col justify-between overflow-hidden rounded-[10px] border border-[#DCE5DC] bg-white"
       >
-        {/* Brand Banner */}
-        <div className="bg-slate-900 px-6 py-5 text-white sm:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500 text-white">
-                <MapPin className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-base font-extrabold tracking-tight leading-none">LOKAI</p>
-                <p className="mt-1 text-[11px] font-medium text-slate-300">
-                  Ringkasan Rekomendasi Lokasi F&amp;B Medan
-                </p>
-              </div>
+        {/* Header Bar */}
+        <div className="flex items-center justify-between bg-[#142318] px-5 py-4 text-white">
+          <div className="flex items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className="flex h-7 w-7 items-center justify-center rounded-md bg-[#457A4C] text-xs font-extrabold"
+            >
+              L
+            </span>
+            <div>
+              <p className="text-sm font-extrabold leading-none tracking-[-0.02em]">LOKAI</p>
+              <p className="mt-0.5 text-[10px] text-[#CBD5E1]">Ringkasan Lokasi F&amp;B Medan</p>
             </div>
-            <div className="text-right">
-              <span className="inline-block rounded-full bg-emerald-500/20 px-3 py-1 text-[11px] font-semibold text-emerald-300">
-                Disetujui Manusia (HITL)
-              </span>
-              <p className="mt-1 text-[11px] text-slate-400">{dateText}</p>
-            </div>
+          </div>
+          <div className="text-right">
+            <p className="text-[10px] font-bold text-[#93D486]">Disetujui (HITL)</p>
+            <p className="text-[10px] text-[#CBD5E1]">{dateText}</p>
           </div>
         </div>
 
-        <div className="p-6 sm:p-8">
-          {/* Category & Score */}
-          <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-start">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
-                {analysis.category.nama} · {analysis.district.nama_kecamatan}
-              </p>
-              <h3 className="mt-1 text-xl font-extrabold text-slate-900 sm:text-2xl">
-                {loc.nama_jalan}
-              </h3>
-              <p className="mt-1.5 font-mono text-xs text-slate-500">
-                Koordinat: {loc.latitude.toFixed(4)}, {loc.longitude.toFixed(4)}
-              </p>
-
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {loc.dekat_kampus && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700">
-                    <GraduationCap className="h-3 w-3" /> Dekat Kampus
-                  </span>
-                )}
-                {loc.dekat_sekolah && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
-                    <School className="h-3 w-3" /> Dekat Sekolah
-                  </span>
-                )}
-                {loc.dekat_kantor && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
-                    <Building2 className="h-3 w-3" /> Dekat Kantor
-                  </span>
-                )}
+        {/* Body */}
+        <div className="flex flex-1 flex-col justify-between p-5">
+          <div>
+            <div className="flex items-start justify-between gap-3 border-b border-[#DCE5DC] pb-4">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold text-[#457A4C]">
+                  {analysis.category.nama} · {analysis.district.nama_kecamatan}
+                </p>
+                <h2 className="mt-1 text-lg font-extrabold leading-snug tracking-[-0.02em] text-[#142318]">
+                  {loc.nama_jalan}
+                </h2>
+                <p className="mt-1 text-[11px] text-[#425446] tabular-nums">
+                  {loc.latitude.toFixed(4)}, {loc.longitude.toFixed(4)}
+                  {proximityLabels.length > 0 ? ` · ${proximityLabels.join(' · ')}` : ''}
+                </p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="text-[10px] font-semibold text-[#425446]">
+                  Skor #{candidate.peringkat}
+                </p>
+                <p className="text-3xl font-extrabold leading-none tracking-[-0.02em] text-[#457A4C] tabular-nums">
+                  {candidate.skor_total}
+                </p>
               </div>
             </div>
 
-            <div className="shrink-0 rounded-2xl bg-emerald-50 px-5 py-3 text-center ring-1 ring-emerald-200">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
-                Skor Total (#{candidate.peringkat})
-              </p>
-              <p className="mt-0.5 font-mono text-3xl font-extrabold text-emerald-700 tabular-nums">
-                {candidate.skor_total}
-              </p>
-            </div>
-          </div>
+            {/* Key Facts */}
+            <dl className="divide-y divide-[#DCE5DC] border-b border-[#DCE5DC] text-xs">
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-[#425446]">Estimasi sewa</dt>
+                <dd className="font-bold text-[#142318] tabular-nums">
+                  {formatRupiah(loc.sewa_per_bulan)}/bln (min. {loc.min_sewa_bulan} bln)
+                </dd>
+              </div>
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-[#425446]">Tingkat keramaian</dt>
+                <dd className="font-bold text-[#142318] tabular-nums">
+                  {loc.tingkat_keramaian} / 5
+                </dd>
+              </div>
+              <div className="flex items-center justify-between py-2.5">
+                <dt className="text-[#425446]">Kompetitor terpetakan</dt>
+                <dd className="font-bold text-[#142318] tabular-nums">
+                  {loc.kompetitor_count} usaha
+                </dd>
+              </div>
+            </dl>
 
-          {/* Key Stats */}
-          <div className="grid grid-cols-1 gap-3 border-b border-slate-100 py-5 sm:grid-cols-3">
-            <div className="rounded-xl bg-slate-50 p-3.5">
-              <p className="text-[11px] font-medium text-slate-500">Estimasi Sewa</p>
-              <p className="mt-1 font-mono text-sm font-bold text-slate-900 tabular-nums">
-                {formatRupiah(loc.sewa_per_bulan)}/bln
-              </p>
-              <p className="mt-0.5 text-[11px] text-slate-500">Min. {loc.min_sewa_bulan} bulan</p>
-            </div>
-            <div className="rounded-xl bg-slate-50 p-3.5">
-              <p className="flex items-center gap-1 text-[11px] font-medium text-slate-500">
-                <Users className="h-3.5 w-3.5" /> Tingkat Keramaian
-              </p>
-              <p className="mt-1 font-mono text-sm font-bold text-slate-900">
-                {loc.tingkat_keramaian} / 5
-              </p>
-              <p className="mt-0.5 text-[11px] text-slate-500">Potensi trafik harian</p>
-            </div>
-            <div className="rounded-xl bg-slate-50 p-3.5">
-              <p className="flex items-center gap-1 text-[11px] font-medium text-slate-500">
-                <Store className="h-3.5 w-3.5" /> Kompetitor Sekitar
-              </p>
-              <p className="mt-1 font-mono text-sm font-bold text-slate-900">
-                {loc.kompetitor_count} usaha
-              </p>
-              <p className="mt-0.5 text-[11px] text-slate-500">Kategori serupa</p>
-            </div>
-          </div>
-
-          {/* Score Breakdown */}
-          <div className="grid grid-cols-2 gap-3 border-b border-slate-100 py-5 sm:grid-cols-4">
-            {METRIC_LABELS.map((m) => {
-              const val = candidate.rincian_skor[m.key] ?? 0;
-              return (
-                <div key={m.key}>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-500">{m.label}</span>
-                    <span className="font-mono font-bold text-slate-900 tabular-nums">{val}</span>
+            {/* Score Bars */}
+            <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5">
+              {METRIC_LABELS.map((m) => {
+                const val = candidate.rincian_skor[m.key] ?? 0;
+                return (
+                  <div key={m.key}>
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-[#425446]">{m.label}</span>
+                      <span className="font-bold text-[#142318] tabular-nums">{val}</span>
+                    </div>
+                    <div className="mt-1 h-1.5 bg-[#F8FAF8]">
+                      <div
+                        className="h-full bg-[#457A4C]"
+                        style={{ width: `${Math.min(100, val)}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className="h-full rounded-full bg-emerald-500"
-                      style={{ width: `${Math.min(100, val)}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
+
+            <div className="mt-4 border-t border-[#DCE5DC] pt-3">
+              <p className="text-[11px] font-bold text-[#142318]">Catatan Analisis</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-[#425446]">{candidate.alasan}</p>
+            </div>
           </div>
 
-          {/* Reasoning */}
-          <div className="pt-5">
-            <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
-              Catatan Analisis Agen AI
-            </p>
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-700">{candidate.alasan}</p>
-          </div>
-
-          <p className="mt-6 text-[10px] text-slate-400">
-            Dibuat oleh LOKAI (Smart Site Selection Agent) · Data simulasi wilayah Kota Medan.
+          <p className="border-t border-[#DCE5DC] pt-2.5 text-[10px] text-[#425446]">
+            Dibuat dengan LOKAI · Data kurasi/simulasi Kota Medan
           </p>
         </div>
       </div>
 
-      {/* Optional Next Feature CTA */}
+      {/* Optional Capital Planner CTA */}
       {onOpenCapital && (
-        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:flex-row sm:items-center">
-          <div>
-            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-800">
-              Fitur Lanjutan (Opsional)
-            </span>
-            <h3 className="mt-2 text-base font-bold text-slate-900">
-              Mau dibantu perhitungan modal bisnis?
-            </h3>
-            <p className="mt-0.5 text-sm text-slate-600">
-              Agen LOKAI dapat membagi pos belanja awal &amp; bulanan agar pas dengan modal yang
-              kamu punya, lengkap dengan estimasi laba &amp; BEP.
-            </p>
-          </div>
+        <div className="rounded-lg border border-[#DCE5DC] bg-white p-4">
+          <p className="text-[11px] font-bold text-[#457A4C]">Langkah lanjutan (opsional)</p>
+          <h3 className="mt-1 text-sm font-bold text-[#142318]">
+            Hitung alokasi modal di lokasi ini?
+          </h3>
+          <p className="mt-1 text-xs leading-relaxed text-[#425446]">
+            Bagi pos belanja awal dan bulanan agar pas dengan modal Anda, lengkap dengan proyeksi
+            laba dan titik impas (BEP).
+          </p>
           <button
             type="button"
             onClick={onOpenCapital}
-            className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white transition hover:bg-slate-800 sm:w-auto"
+            className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center rounded-md bg-[#142318] px-4 text-xs font-semibold text-white transition duration-150 hover:opacity-90"
           >
-            Hitung Alokasi Modal
+            Buka Kalkulator Modal
           </button>
         </div>
       )}
-    </section>
+    </div>
   );
 }

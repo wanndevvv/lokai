@@ -1,16 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
-import {
-  AlertTriangle,
-  Calculator,
-  CheckCircle2,
-  Download,
-  Loader2,
-  Plus,
-  ShieldCheck,
-  Sparkles,
-  Trash2,
-} from 'lucide-react';
+import { AlertCircle, Check, Download, Loader2, Plus, Trash2 } from 'lucide-react';
 import {
   approveCapitalPlan,
   formatRupiah,
@@ -18,11 +8,11 @@ import {
   updateCapitalPlanItems,
 } from '../services/api';
 
-const SOURCE_BADGE = {
-  template: 'bg-slate-100 text-slate-600',
-  lokasi: 'bg-sky-50 text-sky-700',
-  user: 'bg-emerald-50 text-emerald-700',
-  agen: 'bg-violet-50 text-violet-700',
+const SOURCE_LABEL = {
+  template: 'Template',
+  lokasi: 'Lokasi',
+  user: 'Edit user',
+  agen: 'Agen',
 };
 
 export default function CapitalModalBox({ candidate, category }) {
@@ -101,15 +91,17 @@ export default function CapitalModalBox({ candidate, category }) {
     setApproved(false);
     setItems((prev) =>
       prev.map((item) =>
-        item.id === id ? { ...item, jumlah: Math.max(0, Number(value) || 0), sumber: 'user' } : item
-      )
+        item.id === id
+          ? { ...item, jumlah: Math.max(0, Number(value) || 0), sumber: 'user' }
+          : item,
+      ),
     );
   };
 
   const handleUpdateName = (id, value) => {
     setApproved(false);
     setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, nama_pos: value, sumber: 'user' } : item))
+      prev.map((item) => (item.id === id ? { ...item, nama_pos: value, sumber: 'user' } : item)),
     );
   };
 
@@ -170,7 +162,7 @@ export default function CapitalModalBox({ candidate, category }) {
       const dataUrl = await toPng(exportRef.current, {
         cacheBust: true,
         pixelRatio: 2,
-        backgroundColor: '#ffffff',
+        backgroundColor: '#FFFFFF',
       });
       const link = document.createElement('a');
       link.download = `LOKAI-Alokasi-Modal-${category.nama.replace(/\s+/g, '-')}.png`;
@@ -185,25 +177,19 @@ export default function CapitalModalBox({ candidate, category }) {
   };
 
   return (
-    <section className="mx-auto w-full max-w-3xl space-y-5">
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:p-7">
-        <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-emerald-400">
-            <Calculator className="h-5 w-5" />
-          </span>
-          <div>
-            <h2 className="text-lg font-extrabold text-slate-900 sm:text-xl">
-              Asisten Alokasi Modal Usaha
-            </h2>
-            <p className="mt-0.5 text-sm text-slate-500">
-              Lokasi terpilih: <strong className="text-slate-700">{candidate.location.nama_jalan}</strong>
-            </p>
-          </div>
-        </div>
+    <div className="space-y-4">
+      {/* Input Form */}
+      <div className="lokai-elev-1 rounded-[10px] border border-[#DCE5DC] bg-white p-4">
+        <h2 className="text-base font-bold tracking-[-0.02em] text-[#142318]">
+          Kalkulator Alokasi Modal
+        </h2>
+        <p className="mt-0.5 text-xs text-[#425446]">
+          Lokasi: <strong className="font-semibold text-[#142318]">{candidate.location.nama_jalan}</strong>
+        </p>
 
-        <form onSubmit={handleGenerate} className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <form onSubmit={handleGenerate} className="mt-4 space-y-3">
           <label className="block">
-            <span className="text-xs font-semibold text-slate-700">Modal Dimiliki (Rp)</span>
+            <span className="text-xs font-semibold text-[#142318]">Modal Dimiliki (Rp)</span>
             <input
               type="number"
               min={500000}
@@ -213,254 +199,249 @@ export default function CapitalModalBox({ candidate, category }) {
                 setApproved(false);
                 setModalUser(Number(e.target.value));
               }}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-sm font-semibold text-slate-900 tabular-nums focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1 min-h-[44px] w-full rounded-md border border-[#DCE5DC] bg-[#F1F6EE] px-3 text-sm font-semibold text-[#142318] tabular-nums focus:border-[#457A4C] focus:bg-white"
             />
           </label>
-          <label className="block">
-            <span className="text-xs font-semibold text-slate-700">Harga Jual / Porsi (Rp)</span>
-            <input
-              type="number"
-              min={2000}
-              step={1000}
-              value={hargaJual}
-              onChange={(e) => {
-                setApproved(false);
-                setHargaJual(Number(e.target.value));
-              }}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-sm font-semibold text-slate-900 tabular-nums focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-            />
-          </label>
-          <label className="block">
-            <span className="text-xs font-semibold text-slate-700">Target Porsi / Hari</span>
-            <input
-              type="number"
-              min={5}
-              step={5}
-              value={porsiPerHari}
-              onChange={(e) => {
-                setApproved(false);
-                setPorsiPerHari(Number(e.target.value));
-              }}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-sm font-semibold text-slate-900 tabular-nums focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-            />
-          </label>
-
-          <div className="sm:col-span-3">
-            <button
-              type="submit"
-              disabled={loading}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60 sm:w-auto"
-            >
-              {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Sparkles className="h-4 w-4" />
-              )}
-              {planGenerated ? 'Hitung Ulang dengan Agen AI' : 'Susun Alokasi Modal'}
-            </button>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block">
+              <span className="text-xs font-semibold text-[#142318]">Harga / Porsi (Rp)</span>
+              <input
+                type="number"
+                min={2000}
+                step={1000}
+                value={hargaJual}
+                onChange={(e) => {
+                  setApproved(false);
+                  setHargaJual(Number(e.target.value));
+                }}
+                className="mt-1 min-h-[44px] w-full rounded-md border border-[#DCE5DC] bg-[#F1F6EE] px-3 text-sm font-semibold text-[#142318] tabular-nums focus:border-[#457A4C] focus:bg-white"
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-semibold text-[#142318]">Porsi / Hari</span>
+              <input
+                type="number"
+                min={5}
+                step={5}
+                value={porsiPerHari}
+                onChange={(e) => {
+                  setApproved(false);
+                  setPorsiPerHari(Number(e.target.value));
+                }}
+                className="mt-1 min-h-[44px] w-full rounded-md border border-[#DCE5DC] bg-[#F1F6EE] px-3 text-sm font-semibold text-[#142318] tabular-nums focus:border-[#457A4C] focus:bg-white"
+              />
+            </label>
           </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="lokai-btn-primary inline-flex min-h-[44px] w-full items-center justify-center gap-2 px-4 text-xs font-semibold disabled:opacity-60"
+          >
+            {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            {planGenerated ? 'Hitung Ulang Rencana Modal' : 'Susun Alokasi Modal'}
+          </button>
         </form>
       </div>
 
       {errorMsg && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-          <strong className="font-bold">Terjadi kesalahan: </strong>
+        <div
+          role="alert"
+          className="rounded-lg border border-[#B91C1C]/30 bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#B91C1C]"
+        >
+          <strong className="font-bold">Gagal: </strong>
           {errorMsg}
         </div>
       )}
 
       {exportError && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div
+          role="alert"
+          className="rounded-lg border border-[#B91C1C]/30 bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#B91C1C]"
+        >
           {exportError}
         </div>
       )}
 
       {planGenerated && (
-        <div
-          ref={exportRef}
-          className="space-y-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:p-7"
-        >
+        <div ref={exportRef} className="space-y-4 rounded-lg border border-[#DCE5DC] bg-white p-4">
           {warning && (
-            <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-              <p className="leading-relaxed">{warning}</p>
+            <div className="flex items-start gap-2 rounded-md border border-[#F59E0B]/50 border-l-4 border-l-[#F59E0B] bg-[#FEF3C7] p-3 text-xs text-[#92400E]">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <p className="leading-relaxed text-[#142318]/85">{warning}</p>
             </div>
           )}
 
-          {/* KPI Summary */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-2xl bg-slate-50 p-3.5">
-              <p className="text-[11px] font-medium text-slate-500">Modal Awal</p>
-              <p className="mt-1 font-mono text-sm font-extrabold text-slate-900 tabular-nums">
+          {/* Summary Metrics */}
+          <div className="grid grid-cols-2 divide-y divide-[#DCE5DC] border-y border-[#DCE5DC]">
+            <div className="py-3 pr-3">
+              <p className="text-[11px] text-[#425446]">Modal Awal</p>
+              <p className="mt-0.5 text-sm font-bold text-[#142318] tabular-nums">
                 {formatRupiah(metrics.totalAwal)}
               </p>
             </div>
-            <div className="rounded-2xl bg-slate-50 p-3.5">
-              <p className="text-[11px] font-medium text-slate-500">Biaya Bulanan</p>
-              <p className="mt-1 font-mono text-sm font-extrabold text-slate-900 tabular-nums">
+            <div className="border-l border-[#DCE5DC] py-3 pl-3">
+              <p className="text-[11px] text-[#425446]">Biaya Bulanan</p>
+              <p className="mt-0.5 text-sm font-bold text-[#142318] tabular-nums">
                 {formatRupiah(metrics.totalBulanan)}
               </p>
             </div>
-            <div
-              className={`rounded-2xl p-3.5 ${
-                metrics.labaBulan >= 0 ? 'bg-emerald-50' : 'bg-rose-50'
-              }`}
-            >
-              <p className="text-[11px] font-medium text-slate-600">Proyeksi Laba / Bln</p>
+            <div className="py-3 pr-3">
+              <p className="text-[11px] text-[#425446]">Proyeksi Laba / Bln</p>
               <p
-                className={`mt-1 font-mono text-sm font-extrabold tabular-nums ${
-                  metrics.labaBulan >= 0 ? 'text-emerald-700' : 'text-rose-700'
+                className={`mt-0.5 text-sm font-bold tabular-nums ${
+                  metrics.labaBulan >= 0 ? 'text-[#1F3E24]' : 'text-[#B91C1C]'
                 }`}
               >
                 {formatRupiah(metrics.labaBulan)}
               </p>
             </div>
-            <div className="rounded-2xl bg-slate-50 p-3.5">
-              <p className="text-[11px] font-medium text-slate-500">BEP / Bulan</p>
-              <p className={`mt-1 font-mono text-sm font-extrabold tabular-nums ${metrics.bepTercapai ? 'text-slate-900' : 'text-rose-700'}`}>
+            <div className="border-l border-[#DCE5DC] py-3 pl-3">
+              <p className="text-[11px] text-[#425446]">BEP / Bulan</p>
+              <p
+                className={`mt-0.5 text-sm font-bold tabular-nums ${
+                  metrics.bepTercapai ? 'text-[#142318]' : 'text-[#B91C1C]'
+                }`}
+              >
                 {metrics.bepTercapai ? `${metrics.bepPorsi} porsi` : 'Tidak tercapai'}
               </p>
-              <p className="mt-0.5 text-[10px] text-slate-500">
+              <p className="text-[10px] text-[#425446]">
                 {!metrics.bepTercapai
-                  ? 'Margin per porsi ≤ 0'
+                  ? 'Margin <= 0'
                   : metrics.balikModalBulan
-                    ? `Balik modal ~${metrics.balikModalBulan} bln`
+                    ? `~${metrics.balikModalBulan} bln`
                     : 'Belum balik modal'}
               </p>
             </div>
           </div>
 
-          {/* Budget Status Bar */}
+          {/* Budget Status */}
           <div
-            className={`flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold ${
+            className={`flex flex-wrap items-center justify-between gap-1 rounded-md px-3 py-2 text-xs font-semibold ${
               metrics.selisihModal >= 0
-                ? 'bg-emerald-50 text-emerald-800'
-                : 'bg-rose-50 text-rose-800'
+                ? 'bg-[#DCEFC4] text-[#1F3E24]'
+                : 'bg-[#FEF2F2] text-[#B91C1C]'
             }`}
           >
-            <span>
-              Total kebutuhan awal + bulan ke-1: {formatRupiah(metrics.totalDibutuhkan)}
-            </span>
-            <span className="font-mono tabular-nums">
+            <span>Awal + bln 1: {formatRupiah(metrics.totalDibutuhkan)}</span>
+            <span className="tabular-nums">
               {metrics.selisihModal >= 0
-                ? `Sisa dana: ${formatRupiah(metrics.selisihModal)}`
-                : `Kurang: ${formatRupiah(Math.abs(metrics.selisihModal))}`}
+                ? `Sisa ${formatRupiah(metrics.selisihModal)}`
+                : `Kurang ${formatRupiah(Math.abs(metrics.selisihModal))}`}
             </span>
           </div>
 
           {/* Editable Cost Items */}
           <div>
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900">Rincian Pos Belanja (Dapat Diedit)</h3>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h3 className="text-xs font-bold text-[#142318]">Rincian Pos Belanja</h3>
               <button
                 type="button"
                 onClick={handleAddItem}
-                className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200"
+                className="inline-flex min-h-[44px] items-center gap-1 rounded-md border border-[#DCE5DC] bg-white px-3 text-xs font-semibold text-[#142318] hover:bg-[#F1F6EE]"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 Tambah Pos
               </button>
             </div>
 
-            <div className="space-y-2">
-              {items.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex flex-col gap-2 rounded-xl border border-slate-200 p-3 sm:flex-row sm:items-center"
-                >
-                  <input
-                    type="text"
-                    value={item.nama_pos}
-                    onChange={(e) => handleUpdateName(item.id, e.target.value)}
-                    className="min-w-0 flex-1 bg-transparent text-sm font-medium text-slate-800 focus:outline-none"
-                  />
-                  <div className="flex items-center justify-between gap-2 sm:justify-end">
-                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-500">
-                      {item.tipe}
-                    </span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                        SOURCE_BADGE[item.sumber] || SOURCE_BADGE.template
-                      }`}
-                    >
-                      {item.sumber}
-                    </span>
-                    <input
-                      type="number"
-                      min={0}
-                      step={50000}
-                      value={item.jumlah}
-                      onChange={(e) => handleUpdateAmount(item.id, e.target.value)}
-                      className="w-28 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-right font-mono text-xs font-semibold text-slate-900 tabular-nums focus:border-emerald-500 focus:bg-white focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveItem(item.id)}
-                      aria-label="Hapus pos"
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+            {items.length === 0 ? (
+              <div className="rounded-md border border-[#DCE5DC] bg-[#F1F6EE] px-3.5 py-5 text-center text-xs text-[#425446]">
+                Belum ada pos biaya. Klik <strong className="text-[#142318]">Tambah Pos</strong>{' '}
+                atau <strong className="text-[#142318]">Hitung Ulang</strong>.
+              </div>
+            ) : (
+              <div className="divide-y divide-[#DCE5DC] border-y border-[#DCE5DC]">
+                {items.map((item) => (
+                  <div key={item.id} className="space-y-1.5 py-2.5">
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        aria-label={`Nama pos biaya ${item.nama_pos}`}
+                        value={item.nama_pos}
+                        onChange={(e) => handleUpdateName(item.id, e.target.value)}
+                        className="min-h-[44px] min-w-0 flex-1 rounded-md border border-transparent px-1.5 text-xs font-semibold text-[#142318] hover:border-[#DCE5DC] focus:border-[#457A4C] focus:bg-[#F1F6EE]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveItem(item.id)}
+                        aria-label={`Hapus pos ${item.nama_pos}`}
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-[#425446] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 pl-1.5">
+                      <span className="text-[11px] capitalize text-[#425446]">
+                        {item.tipe} · {SOURCE_LABEL[item.sumber] || item.sumber}
+                      </span>
+                      <input
+                        type="number"
+                        aria-label={`Nominal biaya untuk ${item.nama_pos}`}
+                        min={0}
+                        step={50000}
+                        value={item.jumlah}
+                        onChange={(e) => handleUpdateAmount(item.id, e.target.value)}
+                        className="min-h-[44px] w-32 rounded-md border border-[#DCE5DC] bg-[#F1F6EE] px-2.5 text-right text-xs font-semibold text-[#142318] tabular-nums focus:border-[#457A4C] focus:bg-white"
+                      />
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* HITL Finalisasi */}
-          <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center">
-            <div className="flex items-start gap-2.5">
-              {approved ? (
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
-              ) : (
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-              )}
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wide text-slate-900">
-                  {approved ? 'Rencana Modal Disetujui' : 'HITL Gerbang Finalisasi'}
-                </p>
-                <p className="text-xs text-slate-600">
-                  {approved
-                    ? 'Anda dapat langsung mengekspor ringkasan modal ke PNG.'
-                    : 'Sesuaikan nominal bila perlu, lalu setujui rencana modal Anda.'}
-                </p>
-              </div>
+          <div className="space-y-2.5 border-t border-[#DCE5DC] pt-4">
+            <div
+              className={`rounded-md border border-l-4 px-3 py-2 text-xs ${
+                approved
+                  ? 'border-[#1F3E24]/30 border-l-[#1F3E24] bg-[#DCEFC4] text-[#1F3E24]'
+                  : 'border-[#F59E0B]/50 border-l-[#F59E0B] bg-[#FEF3C7] text-[#92400E]'
+              }`}
+            >
+              <p className="font-bold">
+                {approved ? 'Rencana Modal Disetujui' : 'HITL Gerbang Finalisasi'}
+              </p>
+              <p className="mt-0.5 text-[#142318]/80">
+                {approved
+                  ? 'Perhitungan dikunci dan siap diekspor.'
+                  : 'Periksa kembali rincian biaya lalu setujui rencana modal.'}
+              </p>
             </div>
 
-            <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">
-              {!approved ? (
-                <button
-                  type="button"
-                  onClick={handleApproveCapital}
-                  disabled={savingApproval}
-                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 text-xs font-semibold text-white transition hover:bg-amber-700 disabled:opacity-60"
-                >
-                  {savingApproval ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <CheckCircle2 className="h-4 w-4" />
-                  )}
-                  Setujui Rencana Modal
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleExportPng}
-                  disabled={exporting}
-                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-xs font-semibold text-white transition hover:bg-emerald-700"
-                >
-                  {exporting ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Download className="h-4 w-4" />
-                  )}
-                  Export Modal (PNG)
-                </button>
-              )}
-            </div>
+            {!approved ? (
+              <button
+                type="button"
+                onClick={handleApproveCapital}
+                disabled={savingApproval || items.length === 0}
+                className="lokai-btn-primary inline-flex min-h-[44px] w-full items-center justify-center gap-2 px-4 text-xs font-semibold disabled:opacity-50"
+              >
+                {savingApproval ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                )}
+                Setujui Rencana Modal
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleExportPng}
+                disabled={exporting}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-[#1F3E24] px-4 text-xs font-semibold text-white transition duration-150 hover:opacity-90 disabled:opacity-60"
+              >
+                {exporting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                )}
+                Export Modal (PNG)
+              </button>
+            )}
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }
