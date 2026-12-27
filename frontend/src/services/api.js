@@ -516,7 +516,7 @@ export async function runAnalysis({ categoryId, districtId, preferensi, catatanR
       id: 5,
       urutan: 5,
       nama_tool: 'request_human_approval',
-      label: 'Menahan finalisasi — menunggu keputusan Anda (HITL)',
+      label: 'Menahan finalisasi: menunggu keputusan Anda (HITL)',
       status: 'menunggu',
       duration_ms: 210,
       input: { gerbang: 'rencana', total_kandidat: candidates.length },

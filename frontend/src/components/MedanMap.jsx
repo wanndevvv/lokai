@@ -3,7 +3,7 @@ import L from 'leaflet';
 import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
 import { formatRupiah } from '../services/api';
 
-function FitBounds({ candidates, selectedCandidateId, visible }) {
+function FitBounds({ candidates, focusCandidateId, districtCenter, visible }) {
   const map = useMap();
 
   useEffect(() => {
@@ -14,58 +14,56 @@ function FitBounds({ candidates, selectedCandidateId, visible }) {
   }, [map, visible]);
 
   useEffect(() => {
-    if (!candidates.length) return;
+    if (!candidates.length) {
+      if (districtCenter) {
+        map.flyTo(districtCenter, 14, { animate: true, duration: 0.6 });
+      }
+      return;
+    }
     const points = candidates.map((c) => [c.location.latitude, c.location.longitude]);
     if (points.length === 1) {
-      map.setView(points[0], 15, { animate: true });
+      map.flyTo(points[0], 15, { animate: true, duration: 0.55 });
     } else {
       const bounds = L.latLngBounds(points);
-      map.fitBounds(bounds, { padding: [48, 48], maxZoom: 15, animate: true });
+      map.fitBounds(bounds, { padding: [56, 56], maxZoom: 15, animate: true });
     }
-  }, [candidates, map]);
+  }, [candidates, districtCenter, map]);
 
   useEffect(() => {
-    const selected = candidates.find((c) => c.id === selectedCandidateId);
-    if (selected) {
-      map.panTo([selected.location.latitude, selected.location.longitude], {
+    const target = candidates.find((c) => c.id === focusCandidateId);
+    if (target) {
+      map.flyTo([target.location.latitude, target.location.longitude], Math.max(map.getZoom(), 14), {
         animate: true,
         duration: 0.45,
       });
     }
-  }, [selectedCandidateId, candidates, map]);
+  }, [focusCandidateId, candidates, map]);
 
   return null;
 }
 
-function createRankIcon(peringkat, isSelected) {
-  const bg = isSelected
-    ? '#059669'
-    : peringkat === 1
-      ? '#0f172a'
-      : peringkat === 2
-        ? '#334155'
-        : '#64748b';
-  const ring = isSelected ? '0 0 0 6px rgba(5, 150, 105, 0.24)' : '0 4px 12px rgba(15, 23, 42, 0.25)';
-  const size = isSelected ? 40 : 34;
+function createRankIcon(peringkat, isActive) {
+  const bg = isActive ? '#457A4C' : '#64B37C';
+  const size = isActive ? 40 : 34;
 
   return L.divIcon({
     className: 'lokai-pin-wrapper',
     html: `
-      <div style="
+      <div class="${isActive ? 'lokai-pin-pulse' : ''}" style="
+        position:relative;
         width:${size}px;
         height:${size}px;
         border-radius:9999px;
         background:${bg};
-        color:#ffffff;
+        color:#FFFFFF;
         display:flex;
         align-items:center;
         justify-content:center;
-        font-weight:800;
-        font-size:${isSelected ? 14 : 13}px;
+        font-weight:700;
+        font-size:${isActive ? 13 : 12}px;
         font-family:'Plus Jakarta Sans',sans-serif;
-        border:3px solid #ffffff;
-        box-shadow:${ring};
-        transition:all 150ms ease;
+        border:2px solid #FFFFFF;
+        box-shadow:0 10px 20px -6px rgba(20, 35, 24, 0.35), 0 2px 6px rgba(20, 35, 24, 0.16);
       ">#${peringkat}</div>
     `,
     iconSize: [size, size],
@@ -77,78 +75,95 @@ function createRankIcon(peringkat, isSelected) {
 export default function MedanMap({
   candidates = [],
   selectedCandidateId,
+  hoveredCandidateId = null,
   onSelectCandidate,
   districtName = 'Kota Medan',
+  districtCenter = [3.5685, 98.6562],
   visible = true,
+  fullHeight = false,
 }) {
+  const focusCandidateId = hoveredCandidateId || selectedCandidateId;
   const defaultCenter = useMemo(() => {
     if (candidates.length) {
       return [candidates[0].location.latitude, candidates[0].location.longitude];
     }
-    return [3.5952, 98.6722];
-  }, [candidates]);
+    return districtCenter || [3.5685, 98.6562];
+  }, [candidates, districtCenter]);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-      <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+    <div
+      className={`relative w-full overflow-hidden bg-white ${
+        fullHeight
+          ? 'h-full'
+          : 'rounded-lg border border-[#DCE5DC]'
+      }`}
+    >
+      {/* Compact Overlay Legend (solid crisp surface, no backdrop-blur) */}
+      <div className="lokai-elev-2 absolute left-3 top-3 z-[400] flex flex-wrap items-center gap-3 rounded-[10px] border border-[#DCE5DC] bg-white px-3 py-2">
         <div>
-          <h3 className="text-sm font-bold text-slate-900">Peta Kandidat — {districtName}</h3>
-          <p className="text-xs text-slate-500">Klik pin #1–#3 untuk membandingkan lokasi</p>
+          <p className="text-xs font-bold text-[#142318]">{districtName}</p>
+          <p className="text-[11px] text-[#425446]">
+            {candidates.length > 0
+              ? `${candidates.length} pin kandidat`
+              : 'Pratinjau area kecamatan'}
+          </p>
         </div>
-        <div className="hidden items-center gap-2 text-[11px] font-medium text-slate-500 sm:flex">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />
-            Terpilih
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-slate-800" />
-            Kandidat
-          </span>
-        </div>
+        {candidates.length > 0 && (
+          <div className="flex items-center gap-2.5 border-l border-[#DCE5DC] pl-3 text-[11px] font-medium text-[#425446]">
+            <span className="inline-flex items-center gap-1">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#457A4C]" aria-hidden="true" />
+              Dipilih
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#142318]" aria-hidden="true" />
+              Kandidat
+            </span>
+          </div>
+        )}
       </div>
 
-      <div className="relative h-[320px] w-full sm:h-[380px] lg:h-[440px]">
+      <div className={fullHeight ? 'h-full w-full' : 'h-[320px] w-full sm:h-[380px]'}>
         <MapContainer
           center={defaultCenter}
           zoom={14}
           scrollWheelZoom
-          className="h-full w-full z-0"
+          className="z-0 h-full w-full"
         >
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
-          <FitBounds candidates={candidates} selectedCandidateId={selectedCandidateId} visible={visible} />
+          <FitBounds
+            candidates={candidates}
+            focusCandidateId={focusCandidateId}
+            districtCenter={districtCenter}
+            visible={visible}
+          />
 
           {candidates.map((cand) => {
-            const isSelected = cand.id === selectedCandidateId;
+            const isActive = cand.id === focusCandidateId;
             return (
               <Marker
                 key={cand.id}
                 position={[cand.location.latitude, cand.location.longitude]}
-                icon={createRankIcon(cand.peringkat, isSelected)}
+                icon={createRankIcon(cand.peringkat, isActive)}
                 eventHandlers={{
                   click: () => onSelectCandidate(cand.id),
                 }}
               >
                 <Popup>
-                  <div className="min-w-[200px] space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                        Peringkat #{cand.peringkat}
-                      </span>
-                      <span className="font-mono text-xs font-bold text-slate-900">
-                        Skor {cand.skor_total}
-                      </span>
+                  <div className="min-w-[200px] space-y-1 text-[#142318]">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-bold text-[#457A4C]">Peringkat #{cand.peringkat}</span>
+                      <span className="font-bold tabular-nums">Skor {cand.skor_total}</span>
                     </div>
-                    <p className="text-xs font-bold leading-snug text-slate-900">
-                      {cand.location.nama_jalan}
+                    <p className="text-xs font-bold leading-snug">{cand.location.nama_jalan}</p>
+                    <p className="text-xs font-semibold text-[#142318] tabular-nums">
+                      {formatRupiah(cand.location.sewa_per_bulan)}/bulan
                     </p>
-                    <p className="font-mono text-xs font-semibold text-emerald-700">
-                      {formatRupiah(cand.location.sewa_per_bulan)}/bln
-                    </p>
-                    <p className="text-[11px] text-slate-500">
-                      {cand.location.kompetitor_count} kompetitor · min. sewa {cand.location.min_sewa_bulan} bln
+                    <p className="text-[11px] text-[#425446]">
+                      {cand.location.kompetitor_count} kompetitor terpetakan · min. sewa{' '}
+                      {cand.location.min_sewa_bulan} bln
                     </p>
                   </div>
                 </Popup>

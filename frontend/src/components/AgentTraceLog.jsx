@@ -1,16 +1,8 @@
 import { useState } from 'react';
-import {
-  AlertTriangle,
-  Bot,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Clock,
-  Loader2,
-  PauseCircle,
-  Terminal,
-  XCircle,
-} from 'lucide-react';
+import { motion } from 'framer-motion';
+import { AlertCircle, Check, ChevronDown, ChevronUp, PauseCircle, XCircle } from 'lucide-react';
+
+const EASE = [0.22, 1, 0.36, 1];
 
 export default function AgentTraceLog({
   steps = [],
@@ -25,153 +17,185 @@ export default function AgentTraceLog({
   const displayedSteps =
     typeof visibleCount === 'number' ? steps.slice(0, visibleCount) : steps;
 
+  const progressRatio = steps.length > 0 ? displayedSteps.length / steps.length : 0;
+
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-      <button
-        type="button"
-        onClick={() => compact && setIsOpen((prev) => !prev)}
-        className={`flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left sm:px-5 ${
-          compact ? 'hover:bg-slate-50 cursor-pointer' : 'cursor-default'
-        } ${isOpen ? 'border-b border-slate-100' : ''}`}
-      >
-        <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-emerald-400">
-            <Bot className="h-5 w-5" />
-          </span>
+    <div className="lokai-card-rest overflow-hidden rounded-2xl bg-white">
+      {compact ? (
+        <button
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-expanded={isOpen}
+          className={`flex min-h-[60px] w-full items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-[#F1F6EE]/60 ${
+            isOpen ? 'border-b border-[#DCE5DC]' : ''
+          }`}
+        >
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-slate-900">Agent Execution Trace</h3>
-              {isRunning ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-                  <Loader2 className="h-3 w-3 animate-spin" />
-                  Bekerja
-                </span>
-              ) : (
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-600">
-                  {steps.length} langkah
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-slate-500">
-              Log penalaran &amp; pemanggilan tool otonom Agen AI LOKAI
+            <h3 className="text-base font-semibold text-[#142318]">Jejak Eksekusi Agen</h3>
+            <p className="text-[13px] text-[#425446]">
+              {steps.length} langkah tercatat (AHP, TOPSIS, HITL)
             </p>
           </div>
+          {isOpen ? (
+            <ChevronUp className="h-5 w-5 shrink-0 text-[#425446]" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="h-5 w-5 shrink-0 text-[#425446]" aria-hidden="true" />
+          )}
+        </button>
+      ) : (
+        <div className="flex items-center justify-between gap-3 border-b border-[#DCE5DC] px-6 py-4">
+          <div>
+            <h3 className="text-base font-semibold text-[#142318]">Jejak Eksekusi Agen</h3>
+            <p className="text-[13px] text-[#425446]">
+              {isRunning
+                ? 'Pemutaran ulang langkah yang telah dicatat'
+                : `${steps.length} langkah tercatat`}
+            </p>
+          </div>
+          {isRunning && (
+            <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#457A4C]">
+              <span
+                className="lokai-live-dot h-2.5 w-2.5 rounded-full bg-[#93D486]"
+                aria-hidden="true"
+              />
+              Aktif
+            </span>
+          )}
         </div>
-        {compact && (
-          <span className="text-slate-400">
-            {isOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-          </span>
-        )}
-      </button>
+      )}
 
       {isOpen && (
-        <div className="divide-y divide-slate-100">
-          {displayedSteps.map((step, idx) => {
-            const isCurrentRunning =
-              isRunning && idx === displayedSteps.length - 1 && step.status !== 'menunggu';
-            const isWaiting = step.status === 'menunggu';
-            const isWarning = step.status === 'warning';
-            const isError = step.status === 'error';
-            const isExpanded = expandedStepId === step.id;
-            const hasDuration = step.duration_ms !== null && step.duration_ms !== undefined;
+        <div className="relative px-5 py-5 sm:px-6">
+          {/* Vertical timeline track + growing progress line #64B37C */}
+          <div
+            aria-hidden="true"
+            className="absolute bottom-8 left-[31px] top-8 w-[2px] bg-[#DCE5DC] sm:left-[35px]"
+          >
+            <motion.div
+              className="w-full origin-top bg-[#64B37C]"
+              initial={{ scaleY: 0 }}
+              animate={{ scaleY: progressRatio }}
+              transition={{ duration: 0.35, ease: EASE }}
+              style={{ height: '100%' }}
+            />
+          </div>
 
-            return (
-              <div key={step.id} className="px-4 py-3 sm:px-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-start gap-3">
-                    <div className="mt-0.5 shrink-0">
-                      {isCurrentRunning ? (
-                        <Loader2 className="h-4 w-4 animate-spin text-emerald-600" />
-                      ) : isError ? (
-                        <XCircle className="h-4 w-4 text-rose-500" />
-                      ) : isWarning ? (
-                        <AlertTriangle className="h-4 w-4 text-amber-500" />
-                      ) : isWaiting ? (
-                        <PauseCircle className="h-4 w-4 text-amber-500" />
-                      ) : (
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[11px] font-semibold text-slate-800">
-                          {step.urutan}. {step.nama_tool}()
-                        </span>
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                            isError
-                              ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200'
-                              : isWarning
-                                ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200'
-                                : isWaiting
-                                  ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200'
-                                  : isCurrentRunning
-                                    ? 'bg-emerald-50 text-emerald-700'
-                                    : 'bg-slate-100 text-slate-600'
-                          }`}
-                        >
-                          {isError
-                            ? 'Error'
-                            : isWarning
-                              ? 'Warning'
-                              : isWaiting
-                                ? 'HITL Wait'
-                                : isCurrentRunning
-                                  ? 'Running'
-                                  : 'OK'}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-xs text-slate-600">{step.label}</p>
-                    </div>
-                  </div>
+          <ol className="relative space-y-5">
+            {displayedSteps.map((step, idx) => {
+              const isCurrentRunning =
+                isRunning && idx === displayedSteps.length - 1 && step.status !== 'menunggu';
+              const isWaiting = step.status === 'menunggu';
+              const isWarning = step.status === 'warning';
+              const isError = step.status === 'error';
+              const isExpanded = expandedStepId === step.id;
+              const hasDuration = step.duration_ms !== null && step.duration_ms !== undefined;
 
-                  <div className="flex shrink-0 items-center gap-2">
-                    {hasDuration && (
-                      <span className="hidden items-center gap-1 font-mono text-[10px] text-slate-400 sm:inline-flex">
-                        <Clock className="h-3 w-3" />
-                        {step.duration_ms}ms
-                      </span>
+              return (
+                <motion.li
+                  key={step.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.32, delay: idx * 0.06, ease: EASE }}
+                  className="flex items-start gap-3.5"
+                >
+                  {/* Node marker */}
+                  <span
+                    className={`relative z-10 mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+                      isCurrentRunning
+                        ? 'bg-[#DCEFC4]'
+                        : isError
+                          ? 'bg-[#FEF2F2] text-[#B91C1C]'
+                          : isWarning || isWaiting
+                            ? 'bg-[#FEF3C7] text-[#92400E]'
+                            : 'bg-[#457A4C] text-white'
+                    }`}
+                  >
+                    {isCurrentRunning ? (
+                      <span className="lokai-live-dot h-2.5 w-2.5 rounded-full bg-[#93D486]" />
+                    ) : isError ? (
+                      <XCircle className="h-4 w-4" aria-hidden="true" />
+                    ) : isWarning ? (
+                      <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                    ) : isWaiting ? (
+                      <PauseCircle className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
-                    <button
-                      type="button"
-                      onClick={() => setExpandedStepId(isExpanded ? null : step.id)}
-                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-                    >
-                      <Terminal className="h-3 w-3" />
-                      JSON
-                    </button>
-                  </div>
-                </div>
+                  </span>
 
-                {isExpanded && (
-                  <div className="mt-3 grid grid-cols-1 gap-2 rounded-xl bg-slate-900 p-3 font-mono text-[11px] text-slate-200 sm:grid-cols-2">
-                    <div>
-                      <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
-                        Input
-                      </p>
-                      <pre className="overflow-x-auto whitespace-pre-wrap break-words text-slate-300">
-                        {JSON.stringify(step.input, null, 2)}
-                      </pre>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {/* JetBrains Mono 13px khusus baris tool log */}
+                          <span className="font-mono text-[13px] font-medium text-[#142318]">
+                            {step.nama_tool}()
+                          </span>
+                          <span
+                            className={`rounded-[10px] px-2 py-0.5 text-[13px] font-semibold ${
+                              isError
+                                ? 'bg-[#FEF2F2] text-[#B91C1C]'
+                                : isWarning || isWaiting
+                                  ? 'bg-[#FEF3C7] text-[#92400E]'
+                                  : 'bg-[#DCEFC4] text-[#1F3E24]'
+                            }`}
+                          >
+                            {isError
+                              ? 'Error'
+                              : isWarning
+                                ? 'Warning'
+                                : isWaiting
+                                  ? 'HITL Wait'
+                                  : isCurrentRunning
+                                    ? 'Berjalan'
+                                    : 'OK'}
+                          </span>
+                          {hasDuration && (
+                            <span className="font-mono text-[13px] text-[#425446] tabular-nums">
+                              {step.duration_ms}ms
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-[13px] leading-relaxed text-[#425446]">
+                          {step.label}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setExpandedStepId(isExpanded ? null : step.id)}
+                        aria-expanded={isExpanded}
+                        aria-label={`${isExpanded ? 'Tutup' : 'Lihat'} JSON langkah ${step.urutan}`}
+                        className="inline-flex min-h-[44px] shrink-0 items-center rounded-[10px] bg-[#F1F6EE] px-3 text-[13px] font-semibold text-[#142318] transition hover:bg-[#DCEFC4]"
+                      >
+                        {isExpanded ? 'Tutup' : 'JSON'}
+                      </button>
                     </div>
-                    <div>
-                      <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-sky-400">
-                        Output
-                      </p>
-                      <pre className="overflow-x-auto whitespace-pre-wrap break-words text-slate-300">
-                        {JSON.stringify(step.output, null, 2)}
-                      </pre>
-                    </div>
+
+                    {isExpanded && (
+                      <div className="mt-3 space-y-3 rounded-2xl bg-[#F1F6EE] p-4 font-mono text-[13px] text-[#142318]">
+                        <div>
+                          <p className="mb-1 text-[13px] font-semibold text-[#457A4C]">Input</p>
+                          <pre className="overflow-x-auto whitespace-pre-wrap break-words text-[13px] text-[#425446]">
+                            {JSON.stringify(step.input, null, 2)}
+                          </pre>
+                        </div>
+                        <div className="border-t border-[#DCE5DC] pt-3">
+                          <p className="mb-1 text-[13px] font-semibold text-[#457A4C]">Output</p>
+                          <pre className="overflow-x-auto whitespace-pre-wrap break-words text-[13px] text-[#425446]">
+                            {JSON.stringify(step.output, null, 2)}
+                          </pre>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            );
-          })}
+                </motion.li>
+              );
+            })}
+          </ol>
 
           {isRunning && displayedSteps.length < steps.length && (
-            <div className="flex items-center gap-2 px-5 py-3 text-xs text-slate-500">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-600" />
-              Agen sedang menyiapkan langkah berikutnya...
-            </div>
+            <p className="mt-4 pl-9 text-[13px] text-[#425446]">Menyiapkan langkah berikutnya...</p>
           )}
         </div>
       )}
