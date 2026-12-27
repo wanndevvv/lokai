@@ -35,20 +35,26 @@
 ## 3. Ruang Lingkup Produk: MVP Utama vs Fitur Lanjutan
 
 ### A. MVP Utama (Alur Inti Pemilihan Lokasi)
-1. **Akses Langsung Tanpa Login:** Masuk ke halaman utama langsung mulai analisis (backend otomatis mengaitkan ke *default user/guest session*).
-2. **Pertanyaan Pemandu (Guided Input):** Pengguna menjawab pertanyaan terstruktur:
+1. **Halaman Pengenalan (Landing Page) & Akses Tanpa Login:**
+   * Pengguna/juri disambut halaman pengenalan singkat tanpa login sebelum masuk ke form analisis melalui 1 tombol utama (**"Mulai Analisis Lokasi"**).
+   * Terdiri dari 5 bagian: *Hero Split* (ringkasan nilai produk + pratinjau peta Medan), *Alur Kerja 3 Langkah*, *Visual Pipeline Proses AI*, *Showcase Output PNG*, dan *Ajakan Mulai Analisis (Final CTA)*.
+   * Backend otomatis mengaitkan sesi analisis ke *default user/guest session*.
+2. **Mode Workbench (Map-First Split View):**
+   * **Desktop:** Panel kiri (*scrollable*) menampilkan Wizard Preferensi, Jejak Eksekusi Agen, 3 Kartu Kandidat, Gerbang HITL, Export PNG, dan Kalkulator Modal; area kanan (*full-height sticky*) menampilkan Peta interaktif Kota Medan.
+   * **Mobile:** Tata letak bertumpuk dengan tab cepat antara **"Daftar & Form"** dan **"Peta Medan"**.
+3. **Pertanyaan Pemandu (Guided Input):** Pengguna menjawab pertanyaan terstruktur:
    * Jenis usaha F&B (`categories`, mis. Kopi Kekinian, Ayam Geprek, Martabak, Minuman Boba).
    * Kecamatan target di Medan (`districts`, mis. Medan Baru, Medan Johor, Medan Selayang, Medan Kota, Medan Timur).
    * Preferensi target pasar (dekat kampus / sekolah / perkantoran) & estimasi kemampuan sewa per bulan.
-3. **Proses Agen AI Otonom & Activity Log:**
+4. **Proses Agen AI Otonom & Activity Log:**
    * Agen bekerja di *backend* memanggil *tools* secara berurutan dan mencatat setiap langkah ke `agent_steps`.
    * Antarmuka menampilkan **Agent Execution Trace** secara jelas agar pengguna dan juri melihat proses *reasoning* dan *tool calling* yang terjadi.
-4. **Tampilan 3 Rekomendasi Lokasi di Peta:**
+5. **Tampilan 3 Rekomendasi Lokasi di Peta:**
    * Peta interaktif Kota Medan menampilkan pin 3 lokasi terbaik.
    * Kartu perbandingan peringkat 1–3 berisi `skor_total`, `rincian_skor` (keramaian, akses target pasar, tingkat persaingan, kesesuaian sewa), estimasi biaya sewa, dan `alasan` dari agen.
-5. **HITL Checkpoint (`approvals` — Gerbang `rencana`):**
+6. **HITL Checkpoint (`approvals` — Gerbang `rencana`):**
    * Agen menahan finalisasi dan meminta pengguna **memilih 1 lokasi terbaik** (`dipilih = true`) lalu klik **"Setujui Lokasi Terpilih"**, atau klik **"Minta Agen Cari Ulang"** dengan `catatan_revisi` (mis. *"Cari yang dekat kampus dan sewa lebih murah"*).
-6. **Export Hasil Menjadi Gambar (PNG):**
+7. **Export Hasil Menjadi Gambar (PNG):**
    * Setelah lokasi disetujui, pengguna dapat menekan **"Export Gambar (PNG)"** untuk mengunduh kartu ringkasan rekomendasi lokasi (peta/koordinat, skor, alasan, estimasi sewa) langsung ke perangkat pengguna.
 
 ### B. Fitur Lanjutan (Opsional di Bawah Hasil Rekomendasi)
@@ -269,6 +275,7 @@ lokai-apps/
 │   ├── index.html
 │   └── src/
 │       ├── components/
+│       │   ├── LandingPage.jsx    # Halaman pengenalan 5 bagian (Hero, Alur, Pipeline AI, Showcase PNG, CTA)
 │       │   ├── WizardForm.jsx     # Step-by-step choice cards (F&B, Kecamatan Medan, Preferensi)
 │       │   ├── AgentTraceLog.jsx  # Tampilan proses reasoning & tool calling agen
 │       │   ├── MedanMap.jsx       # Peta interaktif Leaflet + 3 pin kandidat
