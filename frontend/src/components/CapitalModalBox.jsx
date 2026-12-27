@@ -42,6 +42,7 @@ export default function CapitalModalBox({ candidate, category }) {
   const [items, setItems] = useState([]);
   const [approved, setApproved] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState(null);
 
   const handleGenerate = async (e) => {
     e.preventDefault();
@@ -74,14 +75,18 @@ export default function CapitalModalBox({ candidate, category }) {
     setErrorMsg(null);
     try {
       if (capitalPlanId) {
-        await updateCapitalPlanItems({
+        const updated = await updateCapitalPlanItems({
           capitalPlanId,
           items,
+          modalUser: Number(modalUser) || 0,
           hargaJual: Number(hargaJual) || 0,
           biayaPerPorsi: Number(biayaPerPorsi) || 0,
           porsiPerHari: Number(porsiPerHari) || 0,
           hariJualPerBulan: Number(hariJualPerBulan) || 26,
         });
+        if (updated?.warning !== undefined) {
+          setWarning(updated.warning);
+        }
         await approveCapitalPlan({ capitalPlanId });
       }
       setApproved(true);
@@ -137,12 +142,13 @@ export default function CapitalModalBox({ candidate, category }) {
     const totalDibutuhkan = totalAwal + totalBulanan;
     const selisihModal = modalUser - totalDibutuhkan;
 
-    const marginPerPorsi = Math.max(0, hargaJual - biayaPerPorsi);
+    const marginPerPorsi = hargaJual - biayaPerPorsi;
     const omzetBulan = hargaJual * porsiPerHari * hariJualPerBulan;
     const hppBulan = biayaPerPorsi * porsiPerHari * hariJualPerBulan;
     const labaBulan = omzetBulan - hppBulan - totalBulanan;
-    const bepPorsi = marginPerPorsi > 0 ? Math.ceil(totalBulanan / marginPerPorsi) : 0;
-    const balikModalBulan = labaBulan > 0 ? (totalAwal / labaBulan).toFixed(1) : null;
+    const bepTercapai = marginPerPorsi > 0;
+    const bepPorsi = bepTercapai ? Math.ceil(totalBulanan / marginPerPorsi) : null;
+    const balikModalBulan = labaBulan > 0 && totalAwal > 0 ? (totalAwal / labaBulan).toFixed(1) : null;
 
     return {
       totalAwal,
@@ -150,6 +156,7 @@ export default function CapitalModalBox({ candidate, category }) {
       totalDibutuhkan,
       selisihModal,
       labaBulan,
+      bepTercapai,
       bepPorsi,
       balikModalBulan,
     };
@@ -158,6 +165,7 @@ export default function CapitalModalBox({ candidate, category }) {
   const handleExportPng = async () => {
     if (!exportRef.current) return;
     setExporting(true);
+    setExportError(null);
     try {
       const dataUrl = await toPng(exportRef.current, {
         cacheBust: true,
@@ -168,6 +176,9 @@ export default function CapitalModalBox({ candidate, category }) {
       link.download = `LOKAI-Alokasi-Modal-${category.nama.replace(/\s+/g, '-')}.png`;
       link.href = dataUrl;
       link.click();
+    } catch (err) {
+      console.error('Gagal export PNG modal:', err);
+      setExportError('Gagal mengunduh gambar rencana modal. Silakan coba lagi.');
     } finally {
       setExporting(false);
     }
@@ -198,7 +209,10 @@ export default function CapitalModalBox({ candidate, category }) {
               min={500000}
               step={100000}
               value={modalUser}
-              onChange={(e) => setModalUser(Number(e.target.value))}
+              onChange={(e) => {
+                setApproved(false);
+                setModalUser(Number(e.target.value));
+              }}
               className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-sm font-semibold text-slate-900 tabular-nums focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </label>
@@ -209,7 +223,10 @@ export default function CapitalModalBox({ candidate, category }) {
               min={2000}
               step={1000}
               value={hargaJual}
-              onChange={(e) => setHargaJual(Number(e.target.value))}
+              onChange={(e) => {
+                setApproved(false);
+                setHargaJual(Number(e.target.value));
+              }}
               className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-sm font-semibold text-slate-900 tabular-nums focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </label>
@@ -220,7 +237,10 @@ export default function CapitalModalBox({ candidate, category }) {
               min={5}
               step={5}
               value={porsiPerHari}
-              onChange={(e) => setPorsiPerHari(Number(e.target.value))}
+              onChange={(e) => {
+                setApproved(false);
+                setPorsiPerHari(Number(e.target.value));
+              }}
               className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-sm font-semibold text-slate-900 tabular-nums focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </label>
@@ -246,6 +266,12 @@ export default function CapitalModalBox({ candidate, category }) {
         <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
           <strong className="font-bold">Terjadi kesalahan: </strong>
           {errorMsg}
+        </div>
+      )}
+
+      {exportError && (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          {exportError}
         </div>
       )}
 
@@ -291,11 +317,15 @@ export default function CapitalModalBox({ candidate, category }) {
             </div>
             <div className="rounded-2xl bg-slate-50 p-3.5">
               <p className="text-[11px] font-medium text-slate-500">BEP / Bulan</p>
-              <p className="mt-1 font-mono text-sm font-extrabold text-slate-900 tabular-nums">
-                {metrics.bepPorsi} porsi
+              <p className={`mt-1 font-mono text-sm font-extrabold tabular-nums ${metrics.bepTercapai ? 'text-slate-900' : 'text-rose-700'}`}>
+                {metrics.bepTercapai ? `${metrics.bepPorsi} porsi` : 'Tidak tercapai'}
               </p>
               <p className="mt-0.5 text-[10px] text-slate-500">
-                {metrics.balikModalBulan ? `Balik modal ~${metrics.balikModalBulan} bln` : 'Belum balik modal'}
+                {!metrics.bepTercapai
+                  ? 'Margin per porsi ≤ 0'
+                  : metrics.balikModalBulan
+                    ? `Balik modal ~${metrics.balikModalBulan} bln`
+                    : 'Belum balik modal'}
               </p>
             </div>
           </div>

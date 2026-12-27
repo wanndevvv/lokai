@@ -24,6 +24,7 @@ export default function ExportCard({ analysis, candidate, onOpenCapital }) {
   const cardRef = useRef(null);
   const [exporting, setExporting] = useState(false);
   const [exported, setExported] = useState(false);
+  const [exportError, setExportError] = useState(null);
 
   const loc = candidate.location;
   const dateText = new Date(analysis.created_at).toLocaleDateString('id-ID', {
@@ -36,6 +37,7 @@ export default function ExportCard({ analysis, candidate, onOpenCapital }) {
     if (!cardRef.current) return;
     setExporting(true);
     setExported(false);
+    setExportError(null);
     try {
       const dataUrl = await toPng(cardRef.current, {
         cacheBust: true,
@@ -49,6 +51,7 @@ export default function ExportCard({ analysis, candidate, onOpenCapital }) {
       setExported(true);
     } catch (err) {
       console.error('Gagal export PNG:', err);
+      setExportError('Gagal mengunduh gambar PNG. Silakan coba lagi atau gunakan browser desktop.');
     } finally {
       setExporting(false);
     }
@@ -85,6 +88,12 @@ export default function ExportCard({ analysis, candidate, onOpenCapital }) {
           {exported ? 'Unduh Ulang PNG' : 'Export Gambar (PNG)'}
         </button>
       </div>
+
+      {exportError && (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          {exportError}
+        </div>
+      )}
 
       {/* Printable / Exportable Visual Card */}
       <div

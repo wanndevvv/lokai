@@ -5,10 +5,11 @@
   "description": "LOKAI Monorepo — Frontend (React), Backend (Express + Prisma), AI Service (FastAPI)",
   "scripts": {
     "dev": "concurrently -k -n AI,BE,FE -c magenta,cyan,green \"npm run dev:ai\" \"npm run dev:backend\" \"npm run dev:frontend\"",
-    "dev:ai": "bash -c 'if [ ! -x ai-service/.venv/bin/uvicorn ]; then echo \"[AI] .venv belum ditemukan. Jalankan: cd ai-service && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt\"; exit 1; fi; exec ./ai-service/run.sh'",
+    "dev:ai": "node scripts/dev-ai.mjs",
     "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
     "build:frontend": "npm --prefix frontend run build",
+    "test:backend": "npm --prefix backend test",
     "prisma:studio": "npm --prefix backend run prisma:studio"
   },
   "devDependencies": {

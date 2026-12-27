@@ -52,7 +52,12 @@ app.use(
   }),
 );
 
-// Health Check (Backend + Neon DB + AI Service)
+// Liveness check (selalu 200 selama proses Express hidup)
+app.get('/api/health/live', (_req, res) => {
+  res.status(200).json({ status: 'ok', service: 'lokai-backend' });
+});
+
+// Readiness / Health Check (Backend + Neon DB + AI Service)
 app.get('/api/health', async (_req, res) => {
   let dbStatus = { connected: false };
   try {
@@ -65,7 +70,7 @@ app.get('/api/health', async (_req, res) => {
   const aiStatus = await checkAiHealth();
   const overallOk = dbStatus.connected && aiStatus.reachable;
 
-  res.status(overallOk ? 200 : 200).json({
+  res.status(overallOk ? 200 : 503).json({
     status: overallOk ? 'ok' : 'degraded',
     service: 'lokai-backend',
     database: dbStatus,

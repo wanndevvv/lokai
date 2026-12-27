@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  AlertTriangle,
   Bot,
   CheckCircle2,
   ChevronDown,
@@ -8,6 +9,7 @@ import {
   Loader2,
   PauseCircle,
   Terminal,
+  XCircle,
 } from 'lucide-react';
 
 export default function AgentTraceLog({
@@ -68,7 +70,10 @@ export default function AgentTraceLog({
             const isCurrentRunning =
               isRunning && idx === displayedSteps.length - 1 && step.status !== 'menunggu';
             const isWaiting = step.status === 'menunggu';
+            const isWarning = step.status === 'warning';
+            const isError = step.status === 'error';
             const isExpanded = expandedStepId === step.id;
+            const hasDuration = step.duration_ms !== null && step.duration_ms !== undefined;
 
             return (
               <div key={step.id} className="px-4 py-3 sm:px-5">
@@ -77,6 +82,10 @@ export default function AgentTraceLog({
                     <div className="mt-0.5 shrink-0">
                       {isCurrentRunning ? (
                         <Loader2 className="h-4 w-4 animate-spin text-emerald-600" />
+                      ) : isError ? (
+                        <XCircle className="h-4 w-4 text-rose-500" />
+                      ) : isWarning ? (
+                        <AlertTriangle className="h-4 w-4 text-amber-500" />
                       ) : isWaiting ? (
                         <PauseCircle className="h-4 w-4 text-amber-500" />
                       ) : (
@@ -90,14 +99,26 @@ export default function AgentTraceLog({
                         </span>
                         <span
                           className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                            isWaiting
-                              ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200'
-                              : isCurrentRunning
-                                ? 'bg-emerald-50 text-emerald-700'
-                                : 'bg-slate-100 text-slate-600'
+                            isError
+                              ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200'
+                              : isWarning
+                                ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200'
+                                : isWaiting
+                                  ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200'
+                                  : isCurrentRunning
+                                    ? 'bg-emerald-50 text-emerald-700'
+                                    : 'bg-slate-100 text-slate-600'
                           }`}
                         >
-                          {isWaiting ? 'HITL Wait' : isCurrentRunning ? 'Running' : 'OK'}
+                          {isError
+                            ? 'Error'
+                            : isWarning
+                              ? 'Warning'
+                              : isWaiting
+                                ? 'HITL Wait'
+                                : isCurrentRunning
+                                  ? 'Running'
+                                  : 'OK'}
                         </span>
                       </div>
                       <p className="mt-0.5 text-xs text-slate-600">{step.label}</p>
@@ -105,10 +126,12 @@ export default function AgentTraceLog({
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2">
-                    <span className="hidden items-center gap-1 font-mono text-[10px] text-slate-400 sm:inline-flex">
-                      <Clock className="h-3 w-3" />
-                      {step.duration_ms}ms
-                    </span>
+                    {hasDuration && (
+                      <span className="hidden items-center gap-1 font-mono text-[10px] text-slate-400 sm:inline-flex">
+                        <Clock className="h-3 w-3" />
+                        {step.duration_ms}ms
+                      </span>
+                    )}
                     <button
                       type="button"
                       onClick={() => setExpandedStepId(isExpanded ? null : step.id)}
