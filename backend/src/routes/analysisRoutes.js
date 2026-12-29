@@ -4,6 +4,7 @@ import { getOrCreateGuestUser, prisma } from '../config/db.js';
 import { callAiAnalyze } from '../services/aiClient.js';
 import {
   buildAnalyzePayload,
+  extractAiMeta,
   serializeAgentStep,
   serializeCandidate,
   serializeCapitalPlan,
@@ -187,6 +188,7 @@ async function runAnalysisPipeline({ analysis, category, district, preferensi, c
     },
     candidates: saved.createdCandidates.map((c) => serializeCandidate(c, category.id)),
     agent_steps: saved.createdSteps.map(serializeAgentStep),
+    ai_meta: extractAiMeta(saved.createdSteps),
     approval: saved.approval
       ? {
           id: saved.approval.id,
@@ -294,6 +296,7 @@ router.get('/:id', async (req, res, next) => {
       },
       candidates: analysis.candidates.map((c) => serializeCandidate(c, analysis.categoryId)),
       agent_steps: analysis.agentSteps.map(serializeAgentStep),
+      ai_meta: extractAiMeta(analysis.agentSteps),
       approvals: analysis.approvals.map((a) => ({
         id: a.id,
         gerbang: a.gerbang,

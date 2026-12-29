@@ -10,6 +10,7 @@
     "dev:frontend": "npm --prefix frontend run dev",
     "build:frontend": "npm --prefix frontend run build",
     "test:backend": "npm --prefix backend test",
+    "db:keepalive": "npm --prefix backend run db:keepalive",
     "prisma:studio": "npm --prefix backend run prisma:studio"
   },
   "devDependencies": {
