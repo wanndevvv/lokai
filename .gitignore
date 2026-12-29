@@ -33,3 +33,7 @@ Thumbs.db
 
 # Local design notes (tidak dipush ke GitHub)
 DESIGN.md
+
+# Local agent notes & raw dummy dataset (tidak dipush ke GitHub)
+anti-slop/
+lokai_dummy_data_1000.json
