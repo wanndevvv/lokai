@@ -38,18 +38,33 @@ app.get('/', (_req, res) => {
 });
 
 // Swagger UI & OpenAPI JSON
-app.get('/api/docs.json', (_req, res) => {
-  res.json(openapiSpec);
+function buildOpenApiForRequest(req) {
+  const proto = (req.headers['x-forwarded-proto'] || req.protocol || 'http').split(',')[0].trim();
+  const host = req.headers['x-forwarded-host'] || req.get('host') || `localhost:${env.port}`;
+  return {
+    ...openapiSpec,
+    servers: [
+      {
+        url: `${proto}://${host}`,
+        description: 'Current Server',
+      },
+    ],
+  };
+}
+
+app.get('/api/docs.json', (req, res) => {
+  res.json(buildOpenApiForRequest(req));
 });
 app.use(
   '/api/docs',
   swaggerUi.serve,
-  swaggerUi.setup(openapiSpec, {
-    customSiteTitle: 'LOKAI Backend API Docs',
-    swaggerOptions: {
-      persistAuthorization: true,
-    },
-  }),
+  (req, res, next) =>
+    swaggerUi.setup(buildOpenApiForRequest(req), {
+      customSiteTitle: 'LOKAI Backend API Docs',
+      swaggerOptions: {
+        persistAuthorization: true,
+      },
+    })(req, res, next),
 );
 
 // Liveness check (selalu 200 selama proses Express hidup)
@@ -131,23 +146,27 @@ app.use((err, _req, res, _next) => {
   });
 });
 
-const server = app.listen(env.port, () => {
-  console.log(`LOKAI Backend berjalan di http://localhost:${env.port}`);
-  console.log(`Swagger UI tersedia di http://localhost:${env.port}/api/docs`);
+export default app;
 
-  // Startup warm-up agar Neon DB langsung bangun saat backend menyala
-  const start = performance.now();
-  prisma.$queryRaw`SELECT 1`
-    .then(() => {
-      console.log(`[Neon DB] Ready (${Math.round(performance.now() - start)}ms)`);
-    })
-    .catch((err) => {
-      console.warn(`[Neon DB] Warm-up awal gagal (akan dicoba lagi saat request): ${err.message}`);
-    });
-});
+if (!process.env.VERCEL) {
+  const server = app.listen(env.port, () => {
+    console.log(`LOKAI Backend berjalan di http://localhost:${env.port}`);
+    console.log(`Swagger UI tersedia di http://localhost:${env.port}/api/docs`);
 
-process.on('SIGINT', async () => {
-  server.close();
-  await prisma.$disconnect();
-  process.exit(0);
-});
+    // Startup warm-up agar Neon DB langsung bangun saat backend menyala
+    const start = performance.now();
+    prisma.$queryRaw`SELECT 1`
+      .then(() => {
+        console.log(`[Neon DB] Ready (${Math.round(performance.now() - start)}ms)`);
+      })
+      .catch((err) => {
+        console.warn(`[Neon DB] Warm-up awal gagal (akan dicoba lagi saat request): ${err.message}`);
+      });
+  });
+
+  process.on('SIGINT', async () => {
+    server.close();
+    await prisma.$disconnect();
+    process.exit(0);
+  });
+}
