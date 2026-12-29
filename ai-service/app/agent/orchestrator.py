@@ -14,6 +14,7 @@ from app.agent.tools import (
     run_topsis,
 )
 from app.schemas.models import AgentStepOut, AnalyzeRequest, CandidateOut
+from app.agent.gemini import compose_candidate_reasons
 
 
 def _now_iso() -> str:
@@ -151,7 +152,9 @@ def analyze_locations(req: AnalyzeRequest) -> dict[str, Any]:
     )
     urutan += 1
 
-    # Step 6: compose reasoning (template-based, deterministic; can be replaced by Gemini later)
+    # Step 6: compose reasoning
+    # AHP/TOPSIS and candidate ranking remain deterministic. Gemini is used only
+    # to turn verified results into concise Indonesian business explanations.
     row_map = {r["location_id"]: r for r in matrix["rows"]}
     candidates: list[CandidateOut] = []
     for rank_item in top_rows:
@@ -159,9 +162,8 @@ def analyze_locations(req: AnalyzeRequest) -> dict[str, Any]:
         row = row_map[loc_id]
         detail = topsis["by_location"][loc_id]
         alasan = format_candidate_reason(row, detail, ahp["weights"], req.preferensi.target_pasar)
-        # if revision note exists, append short note for transparency
         if req.catatan_revisi:
-            alasan += f" Catatan revisi dipertimbangkan: \"{req.catatan_revisi.strip()}\"."
+            alasan += f' Catatan revisi dipertimbangkan: "{req.catatan_revisi.strip()}".'
         candidates.append(
             CandidateOut(
                 location_id=loc_id,
@@ -196,6 +198,33 @@ def analyze_locations(req: AnalyzeRequest) -> dict[str, Any]:
             )
         )
 
+    gemini_reasons, gemini_meta = compose_candidate_reasons(
+        candidates=[c.model_dump() for c in candidates],
+        ahp_weights=ahp["weights"],
+        preferensi=req.preferensi.model_dump(),
+        catatan_revisi=req.catatan_revisi,
+    )
+
+    if gemini_meta["llm_used"]:
+        reason_map = {item["location_id"]: item["alasan"] for item in gemini_reasons}
+        candidates = [
+            candidate.model_copy(
+                update={
+                    "alasan": (
+                        reason_map[candidate.location_id]
+                        + (
+                            f' Catatan revisi dipertimbangkan: "{req.catatan_revisi.strip()}".'
+                            if req.catatan_revisi
+                            else ""
+                        )
+                    )
+                }
+            )
+            if candidate.location_id in reason_map
+            else candidate
+            for candidate in candidates
+        ]
+
     steps.append(
         _step(
             urutan,
@@ -203,13 +232,13 @@ def analyze_locations(req: AnalyzeRequest) -> dict[str, Any]:
             {
                 "top_location_ids": [c.location_id for c in candidates],
                 "catatan_revisi": req.catatan_revisi,
-                "llm_used": False,
+                **gemini_meta,
                 "system_prompt_preview": SYSTEM_PROMPT.strip()[:160],
             },
             {
                 "jumlah_kandidat": len(candidates),
                 "reasons_generated": True,
-                "mode": "template_deterministik",
+                "mode": "gemini_reasoning" if gemini_meta["llm_used"] else "template_deterministik",
             },
         )
     )
