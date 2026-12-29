@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, List, Map as MapIcon, RotateCcw } from 'lucide-react';
+import { Check, ChevronDown, List, Map as MapIcon, RotateCcw } from 'lucide-react';
 import {
   approveAnalysis,
+  formatRupiah,
   getMasterData,
   reviseAnalysis,
   runAnalysis,
@@ -21,6 +22,12 @@ const STAGES = [
   { id: 'review', label: 'Pilih Lokasi' },
   { id: 'approved', label: 'Export & Modal' },
 ];
+
+const TARGET_LABELS = {
+  kampus: 'Dekat Kampus',
+  sekolah: 'Dekat Sekolah',
+  kantor: 'Dekat Perkantoran',
+};
 
 export default function HomePage() {
   const [categories, setCategories] = useState([]);
@@ -42,6 +49,7 @@ export default function HomePage() {
   const [hoveredCandidateId, setHoveredCandidateId] = useState(null);
   const [approvedCandidate, setApprovedCandidate] = useState(null);
   const [showCapitalBox, setShowCapitalBox] = useState(false);
+  const [showInputSummary, setShowInputSummary] = useState(false);
   const [mobileTab, setMobileTab] = useState('list');
 
   const scrollPanelTop = () => {
@@ -131,6 +139,7 @@ export default function HomePage() {
       }
 
       setSelectedCandidateId(safeCandidates[0]?.id || null);
+      setShowInputSummary(false);
       setStage('review');
       scrollPanelTop();
     } catch (err) {
@@ -188,6 +197,7 @@ export default function HomePage() {
     setAnalysisResult(null);
     setApprovedCandidate(null);
     setShowCapitalBox(false);
+    setShowInputSummary(false);
     setVisibleSteps(0);
     setMobileTab('list');
     scrollPanelTop();
@@ -202,9 +212,25 @@ export default function HomePage() {
     setAnalysisResult(null);
     setApprovedCandidate(null);
     setShowCapitalBox(false);
+    setShowInputSummary(false);
     setVisibleSteps(0);
     setMobileTab('list');
     scrollPanelTop();
+  };
+
+  const handleEditPreferences = () => {
+    const activeAnalysis = analysisResult?.analysis;
+    if (activeAnalysis) {
+      setLastQuery((prev) => ({
+        categoryId: activeAnalysis.category?.id ?? prev?.categoryId,
+        districtId: activeAnalysis.district?.id ?? prev?.districtId,
+        preferensi: activeAnalysis.preferensi || prev?.preferensi || { targets: ['kampus'], maxSewa: 2500000 },
+      }));
+      if (activeAnalysis.district?.id) {
+        setPreviewDistrictId(activeAnalysis.district.id);
+      }
+    }
+    handleNewAnalysis();
   };
 
   const activeStageIndex = STAGES.findIndex((s) => s.id === stage);
@@ -472,42 +498,117 @@ export default function HomePage() {
                 </div>
               )}
 
-              {stage === 'review' && analysisResult && (
-                <div className="space-y-4">
-                  <div className="border-b border-[#DCE5DC] pb-3.5">
-                    <p className="text-xs font-semibold text-[#457A4C]">
-                      {analysisResult.analysis.category.nama} ·{' '}
-                      {analysisResult.analysis.district.nama_kecamatan}
-                    </p>
-                    <h1 className="mt-0.5 text-xl font-bold tracking-[-0.02em] text-[#142318]">
-                      {analysisResult.candidates.length} kandidat lokasi terbaik
-                    </h1>
-                    {analysisResult.analysis.catatan_revisi && (
-                      <p className="mt-1 text-xs text-[#425446]">
-                        Revisi: &quot;{analysisResult.analysis.catatan_revisi}&quot;
+              {stage === 'review' && analysisResult && (() => {
+                const pref = analysisResult.analysis.preferensi || {};
+                const targetList = Array.isArray(pref.targets) ? pref.targets : [];
+                const targetText =
+                  targetList.length > 0
+                    ? targetList.map((t) => TARGET_LABELS[t] || t).join(', ')
+                    : 'Semua target';
+                const maxSewaVal = Number(pref.maxSewa);
+                const hasMaxSewa = Number.isFinite(maxSewaVal) && maxSewaVal > 0;
+
+                return (
+                  <div className="space-y-4">
+                    <div className="border-b border-[#DCE5DC] pb-3.5">
+                      <p className="text-xs font-semibold text-[#457A4C]">
+                        {analysisResult.analysis.category.nama} ·{' '}
+                        {analysisResult.analysis.district.nama_kecamatan}
                       </p>
-                    )}
+                      <h1 className="mt-0.5 text-xl font-bold tracking-[-0.02em] text-[#142318]">
+                        {analysisResult.candidates.length} kandidat lokasi terbaik
+                      </h1>
+                      {analysisResult.analysis.catatan_revisi && (
+                        <p className="mt-1 text-xs text-[#425446]">
+                          Revisi: &quot;{analysisResult.analysis.catatan_revisi}&quot;
+                        </p>
+                      )}
+
+                      <div className="mt-3 rounded-md border border-[#DCE5DC] bg-white">
+                        <button
+                          type="button"
+                          aria-expanded={showInputSummary}
+                          aria-controls="review-input-summary"
+                          onClick={() => setShowInputSummary((prev) => !prev)}
+                          className="flex min-h-[44px] w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs transition duration-150 hover:bg-[#F1F6EE]"
+                        >
+                          <span className="min-w-0 truncate text-[#425446]">
+                            <strong className="font-semibold text-[#142318]">Input Anda:</strong>{' '}
+                            {hasMaxSewa ? `Maks. ${formatRupiah(maxSewaVal)}` : 'Semua budget'} ·{' '}
+                            {targetText}
+                          </span>
+                          <ChevronDown
+                            className={`h-4 w-4 shrink-0 text-[#425446] transition-transform duration-150 ${
+                              showInputSummary ? 'rotate-180' : ''
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
+
+                        {showInputSummary && (
+                          <div
+                            id="review-input-summary"
+                            className="space-y-3 border-t border-[#DCE5DC] px-3 py-3"
+                          >
+                            <dl className="grid grid-cols-2 gap-x-3 gap-y-2.5 text-xs">
+                              <div>
+                                <dt className="text-[#425446]">Jenis Usaha</dt>
+                                <dd className="mt-0.5 font-semibold text-[#142318]">
+                                  {analysisResult.analysis.category.nama}
+                                </dd>
+                              </div>
+                              <div>
+                                <dt className="text-[#425446]">Kecamatan</dt>
+                                <dd className="mt-0.5 font-semibold text-[#142318]">
+                                  {analysisResult.analysis.district.nama_kecamatan}
+                                </dd>
+                              </div>
+                              <div>
+                                <dt className="text-[#425446]">Target Pasar</dt>
+                                <dd className="mt-0.5 font-semibold text-[#142318]">
+                                  {targetText}
+                                </dd>
+                              </div>
+                              <div>
+                                <dt className="text-[#425446]">Maks. Sewa / Bln</dt>
+                                <dd className="mt-0.5 font-semibold text-[#142318] tabular-nums">
+                                  {hasMaxSewa ? formatRupiah(maxSewaVal) : 'Tidak dibatasi'}
+                                </dd>
+                              </div>
+                            </dl>
+
+                            <button
+                              type="button"
+                              onClick={handleEditPreferences}
+                              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md border border-[#DCE5DC] bg-[#F1F6EE] px-3 text-xs font-semibold text-[#142318] transition duration-150 hover:border-[#457A4C] hover:bg-[#DCEFC4]/60"
+                            >
+                              Ubah Preferensi
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <CandidateCards
+                      candidates={analysisResult.candidates}
+                      selectedCandidateId={selectedCandidateId}
+                      onSelectCandidate={setSelectedCandidateId}
+                      onHoverCandidate={setHoveredCandidateId}
+                      onApprove={handleApprove}
+                      onRevise={handleRevise}
+                      aiMeta={analysisResult.ai_meta || null}
+                      isRevising={isRevising}
+                      isApproving={isApproving}
+                    />
+
+                    <AgentTraceLog
+                      steps={analysisResult.agent_steps}
+                      compact
+                      defaultExpanded={false}
+                    />
                   </div>
-
-                  <CandidateCards
-                    candidates={analysisResult.candidates}
-                    selectedCandidateId={selectedCandidateId}
-                    onSelectCandidate={setSelectedCandidateId}
-                    onHoverCandidate={setHoveredCandidateId}
-                    onApprove={handleApprove}
-                    onRevise={handleRevise}
-                    aiMeta={analysisResult.ai_meta || null}
-                    isRevising={isRevising}
-                    isApproving={isApproving}
-                  />
-
-                  <AgentTraceLog
-                    steps={analysisResult.agent_steps}
-                    compact
-                    defaultExpanded={false}
-                  />
-                </div>
-              )}
+                );
+              })()}
 
               {stage === 'approved' && analysisResult && approvedCandidate && (
                 <div className="space-y-5">
