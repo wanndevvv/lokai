@@ -373,27 +373,30 @@ export default function CapitalModalBox({ candidate, category }) {
                 atau <strong className="text-[#142318]">Hitung Ulang</strong>.
               </div>
             ) : (
-              <div className="divide-y divide-[#DCE5DC] border-y border-[#DCE5DC]">
+              <div className="space-y-2.5">
                 {items.map((item) => (
-                  <div key={item.id} className="space-y-1.5 py-2.5">
+                  <div
+                    key={item.id}
+                    className="space-y-2 rounded-lg border border-[#DCE5DC] bg-[#F8FAF8] px-3 py-2.5 transition-colors duration-150 hover:border-[#457A4C]/50"
+                  >
                     <div className="flex items-center gap-2">
                       <input
                         type="text"
                         aria-label={`Nama pos biaya ${item.nama_pos}`}
                         value={item.nama_pos}
                         onChange={(e) => handleUpdateName(item.id, e.target.value)}
-                        className="min-h-[44px] min-w-0 flex-1 rounded-md border border-transparent px-1.5 text-xs font-semibold text-[#142318] hover:border-[#DCE5DC] focus:border-[#457A4C] focus:bg-[#F1F6EE]"
+                        className="min-h-[44px] min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 text-xs font-semibold text-[#142318] hover:border-[#DCE5DC] hover:bg-white focus:border-[#457A4C] focus:bg-white"
                       />
                       <button
                         type="button"
                         onClick={() => handleRemoveItem(item.id)}
                         aria-label={`Hapus pos ${item.nama_pos}`}
-                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-[#425446] hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
+                        className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md text-[#425446] transition-colors duration-150 hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </div>
-                    <div className="flex items-center justify-between gap-2 pl-1.5">
+                    <div className="flex items-center justify-between gap-2 border-t border-[#DCE5DC]/80 pt-2 pl-2">
                       <span className="text-[11px] capitalize text-[#425446]">
                         {item.tipe} · {SOURCE_LABEL[item.sumber] || item.sumber}
                       </span>
@@ -406,7 +409,7 @@ export default function CapitalModalBox({ candidate, category }) {
                         onBlur={() => {
                           if (item.jumlah === '') handleUpdateAmount(item.id, '0');
                         }}
-                        className="min-h-[44px] w-32 rounded-md border border-[#DCE5DC] bg-[#F1F6EE] px-2.5 text-right text-xs font-semibold text-[#142318] tabular-nums focus:border-[#457A4C] focus:bg-white"
+                        className="min-h-[44px] w-32 rounded-md border border-[#DCE5DC] bg-white px-2.5 text-right text-xs font-semibold text-[#142318] tabular-nums focus:border-[#457A4C]"
                       />
                     </div>
                   </div>
