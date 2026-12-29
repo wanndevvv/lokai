@@ -1,7 +1,5 @@
 # LOKAI — Pemilihan Lokasi Usaha F&B Berbasis Agen AI
 
-> **Kompetisi:** Software Development Competition — Tech League GDGoC IPB 2026/27  
-> **Tema:** *Agentic Era: Human-AI Collaboration in the Digital Economy*
 
 LOKAI adalah aplikasi web yang membantu pelaku UMKM F&B di **Kota Medan** menemukan 3 kandidat lokasi usaha paling strategis. Proses analisis dijalankan oleh **Agen AI Otonom** berbasis Gemini dengan *tool calling* dan *task decomposition*, serta dilengkapi **Human-in-the-Loop (HITL)** agar pengguna tetap memegang kendali atas keputusan akhir. Hasil analisis dapat diekspor langsung sebagai gambar PNG ke perangkat pengguna.
 
