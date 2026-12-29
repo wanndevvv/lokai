@@ -351,11 +351,16 @@ export default function CapitalModalBox({ candidate, category }) {
           {/* Editable Cost Items */}
           <div>
             <div className="mb-2 flex items-center justify-between gap-2">
-              <h3 className="text-xs font-bold text-[#142318]">Rincian Pos Belanja</h3>
+              <div>
+                <h3 className="text-xs font-bold text-[#142318]">Rincian Pos Belanja</h3>
+                <p className="mt-0.5 text-[11px] leading-snug text-[#425446]">
+                  Nominal ini estimasi referensi awal. Sesuaikan dengan harga vendor dan sewa aktual di lapangan.
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={handleAddItem}
-                className="inline-flex min-h-[44px] items-center gap-1 rounded-md border border-[#DCE5DC] bg-white px-3 text-xs font-semibold text-[#142318] hover:bg-[#F1F6EE]"
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-md border border-[#DCE5DC] bg-white px-3 text-xs font-semibold text-[#142318] hover:bg-[#F1F6EE]"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 Tambah Pos
