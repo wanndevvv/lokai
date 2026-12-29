@@ -15,11 +15,18 @@ const SOURCE_LABEL = {
   agen: 'Agen',
 };
 
+function sanitizeNumericInput(raw) {
+  if (raw === '') return '';
+  const cleaned = String(raw).replace(/\D/g, '');
+  if (cleaned === '') return '';
+  return cleaned.replace(/^0+(?=\d)/, '');
+}
+
 export default function CapitalModalBox({ candidate, category }) {
   const exportRef = useRef(null);
-  const [modalUser, setModalUser] = useState(3000000);
-  const [hargaJual, setHargaJual] = useState(15000);
-  const [porsiPerHari, setPorsiPerHari] = useState(35);
+  const [modalUser, setModalUser] = useState('3000000');
+  const [hargaJual, setHargaJual] = useState('15000');
+  const [porsiPerHari, setPorsiPerHari] = useState('35');
 
   const [loading, setLoading] = useState(false);
   const [savingApproval, setSavingApproval] = useState(false);
@@ -65,9 +72,13 @@ export default function CapitalModalBox({ candidate, category }) {
     setErrorMsg(null);
     try {
       if (capitalPlanId) {
+        const normalizedItems = items.map((item) => ({
+          ...item,
+          jumlah: Math.max(0, Number(item.jumlah) || 0),
+        }));
         const updated = await updateCapitalPlanItems({
           capitalPlanId,
-          items,
+          items: normalizedItems,
           modalUser: Number(modalUser) || 0,
           hargaJual: Number(hargaJual) || 0,
           biayaPerPorsi: Number(biayaPerPorsi) || 0,
@@ -89,12 +100,9 @@ export default function CapitalModalBox({ candidate, category }) {
 
   const handleUpdateAmount = (id, value) => {
     setApproved(false);
+    const cleaned = sanitizeNumericInput(value);
     setItems((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? { ...item, jumlah: Math.max(0, Number(value) || 0), sumber: 'user' }
-          : item,
-      ),
+      prev.map((item) => (item.id === id ? { ...item, jumlah: cleaned, sumber: 'user' } : item)),
     );
   };
 
@@ -132,11 +140,14 @@ export default function CapitalModalBox({ candidate, category }) {
       .filter((i) => i.tipe === 'bulanan')
       .reduce((sum, i) => sum + (Number(i.jumlah) || 0), 0);
     const totalDibutuhkan = totalAwal + totalBulanan;
-    const selisihModal = modalUser - totalDibutuhkan;
+    const modalUserNum = Number(modalUser) || 0;
+    const hargaJualNum = Number(hargaJual) || 0;
+    const porsiNum = Number(porsiPerHari) || 0;
+    const selisihModal = modalUserNum - totalDibutuhkan;
 
-    const marginPerPorsi = hargaJual - biayaPerPorsi;
-    const omzetBulan = hargaJual * porsiPerHari * hariJualPerBulan;
-    const hppBulan = biayaPerPorsi * porsiPerHari * hariJualPerBulan;
+    const marginPerPorsi = hargaJualNum - biayaPerPorsi;
+    const omzetBulan = hargaJualNum * porsiNum * hariJualPerBulan;
+    const hppBulan = biayaPerPorsi * porsiNum * hariJualPerBulan;
     const labaBulan = omzetBulan - hppBulan - totalBulanan;
     const bepTercapai = marginPerPorsi > 0;
     const bepPorsi = bepTercapai ? Math.ceil(totalBulanan / marginPerPorsi) : null;
@@ -191,13 +202,15 @@ export default function CapitalModalBox({ candidate, category }) {
           <label className="block">
             <span className="text-xs font-semibold text-[#142318]">Modal Dimiliki (Rp)</span>
             <input
-              type="number"
-              min={500000}
-              step={100000}
+              type="text"
+              inputMode="numeric"
               value={modalUser}
               onChange={(e) => {
                 setApproved(false);
-                setModalUser(Number(e.target.value));
+                setModalUser(sanitizeNumericInput(e.target.value));
+              }}
+              onBlur={() => {
+                if (modalUser === '') setModalUser('0');
               }}
               className="mt-1 min-h-[44px] w-full rounded-md border border-[#DCE5DC] bg-[#F1F6EE] px-3 text-sm font-semibold text-[#142318] tabular-nums focus:border-[#457A4C] focus:bg-white"
             />
@@ -206,13 +219,15 @@ export default function CapitalModalBox({ candidate, category }) {
             <label className="block">
               <span className="text-xs font-semibold text-[#142318]">Harga / Porsi (Rp)</span>
               <input
-                type="number"
-                min={2000}
-                step={1000}
+                type="text"
+                inputMode="numeric"
                 value={hargaJual}
                 onChange={(e) => {
                   setApproved(false);
-                  setHargaJual(Number(e.target.value));
+                  setHargaJual(sanitizeNumericInput(e.target.value));
+                }}
+                onBlur={() => {
+                  if (hargaJual === '') setHargaJual('0');
                 }}
                 className="mt-1 min-h-[44px] w-full rounded-md border border-[#DCE5DC] bg-[#F1F6EE] px-3 text-sm font-semibold text-[#142318] tabular-nums focus:border-[#457A4C] focus:bg-white"
               />
@@ -220,13 +235,15 @@ export default function CapitalModalBox({ candidate, category }) {
             <label className="block">
               <span className="text-xs font-semibold text-[#142318]">Porsi / Hari</span>
               <input
-                type="number"
-                min={5}
-                step={5}
+                type="text"
+                inputMode="numeric"
                 value={porsiPerHari}
                 onChange={(e) => {
                   setApproved(false);
-                  setPorsiPerHari(Number(e.target.value));
+                  setPorsiPerHari(sanitizeNumericInput(e.target.value));
+                }}
+                onBlur={() => {
+                  if (porsiPerHari === '') setPorsiPerHari('0');
                 }}
                 className="mt-1 min-h-[44px] w-full rounded-md border border-[#DCE5DC] bg-[#F1F6EE] px-3 text-sm font-semibold text-[#142318] tabular-nums focus:border-[#457A4C] focus:bg-white"
               />
@@ -376,12 +393,14 @@ export default function CapitalModalBox({ candidate, category }) {
                         {item.tipe} · {SOURCE_LABEL[item.sumber] || item.sumber}
                       </span>
                       <input
-                        type="number"
+                        type="text"
+                        inputMode="numeric"
                         aria-label={`Nominal biaya untuk ${item.nama_pos}`}
-                        min={0}
-                        step={50000}
                         value={item.jumlah}
                         onChange={(e) => handleUpdateAmount(item.id, e.target.value)}
+                        onBlur={() => {
+                          if (item.jumlah === '') handleUpdateAmount(item.id, '0');
+                        }}
                         className="min-h-[44px] w-32 rounded-md border border-[#DCE5DC] bg-[#F1F6EE] px-2.5 text-right text-xs font-semibold text-[#142318] tabular-nums focus:border-[#457A4C] focus:bg-white"
                       />
                     </div>
