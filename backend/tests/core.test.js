@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  extractAiMeta,
   mapAgentStepStatusToUi,
   mapPreferensiToAi,
   serializeAgentStep,
@@ -97,4 +98,34 @@ test('buildCapitalWarnings mendeteksi kekurangan modal bulan pertama (skenario R
 
   assert.equal(warnings.length >= 1, true);
   assert.match(warnings[0], /2\.050\.000/);
+});
+
+test('extractAiMeta membaca status Gemini dari langkah compose_reasoning', () => {
+  const meta = extractAiMeta([
+    { namaTool: 'load_context', input: {}, output: {} },
+    {
+      namaTool: 'compose_reasoning',
+      input: { llm_used: true, provider: 'gemini', model: 'gemini-2.5-flash' },
+      output: { mode: 'gemini_reasoning' },
+    },
+  ]);
+
+  assert.equal(meta.llm_used, true);
+  assert.equal(meta.provider, 'gemini');
+  assert.equal(meta.model, 'gemini-2.5-flash');
+  assert.equal(meta.mode, 'gemini_reasoning');
+});
+
+test('extractAiMeta mengembalikan fallback deterministik saat Gemini tidak dipakai', () => {
+  const meta = extractAiMeta([
+    {
+      nama_tool: 'compose_reasoning',
+      input: { llm_used: false, provider: 'gemini', model: 'gemini-2.5-flash', reason: 'GEMINI_API_KEY belum disetel' },
+      output: { mode: 'template_deterministik' },
+    },
+  ]);
+
+  assert.equal(meta.llm_used, false);
+  assert.equal(meta.mode, 'template_deterministik');
+  assert.equal(meta.fallback_reason, 'GEMINI_API_KEY belum disetel');
 });

@@ -3,39 +3,91 @@ import L from 'leaflet';
 import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
 import { formatRupiah } from '../services/api';
 
+function hasVisibleSize(map) {
+  try {
+    const el = map?.getContainer?.();
+    return Boolean(el && el.clientWidth > 0 && el.clientHeight > 0);
+  } catch {
+    return false;
+  }
+}
+
 function FitBounds({ candidates, focusCandidateId, districtCenter, visible }) {
   const map = useMap();
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      map.invalidateSize();
-    }, 150);
-    return () => clearTimeout(timer);
+    const el = map?.getContainer?.();
+    if (!el) return undefined;
+
+    const safeInvalidate = () => {
+      if (!hasVisibleSize(map)) return;
+      try {
+        map.invalidateSize({ animate: false });
+      } catch {
+        // Ignore transient resize errors
+      }
+    };
+
+    const timer = setTimeout(safeInvalidate, 150);
+
+    let observer;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => {
+        safeInvalidate();
+      });
+      observer.observe(el);
+    }
+
+    window.addEventListener('resize', safeInvalidate);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', safeInvalidate);
+      if (observer) observer.disconnect();
+    };
   }, [map, visible]);
 
   useEffect(() => {
-    if (!candidates.length) {
-      if (districtCenter) {
-        map.flyTo(districtCenter, 14, { animate: true, duration: 0.6 });
+    if (!hasVisibleSize(map)) return;
+    try {
+      if (!candidates.length) {
+        if (districtCenter) {
+          map.flyTo(districtCenter, 14, { animate: true, duration: 0.6 });
+        }
+        return;
       }
-      return;
+      const points = candidates
+        .map((c) => [c?.location?.latitude, c?.location?.longitude])
+        .filter(([lat, lng]) => Number.isFinite(lat) && Number.isFinite(lng));
+      if (!points.length) return;
+
+      if (points.length === 1) {
+        map.flyTo(points[0], 15, { animate: true, duration: 0.55 });
+      } else {
+        const bounds = L.latLngBounds(points);
+        if (bounds.isValid()) {
+          map.fitBounds(bounds, { padding: [56, 56], maxZoom: 15, animate: true });
+        }
+      }
+    } catch {
+      // Prevent Leaflet camera errors when toggling responsive mode
     }
-    const points = candidates.map((c) => [c.location.latitude, c.location.longitude]);
-    if (points.length === 1) {
-      map.flyTo(points[0], 15, { animate: true, duration: 0.55 });
-    } else {
-      const bounds = L.latLngBounds(points);
-      map.fitBounds(bounds, { padding: [56, 56], maxZoom: 15, animate: true });
-    }
-  }, [candidates, districtCenter, map]);
+  }, [candidates, districtCenter, map, visible]);
 
   useEffect(() => {
+    if (!hasVisibleSize(map)) return;
     const target = candidates.find((c) => c.id === focusCandidateId);
-    if (target) {
-      map.flyTo([target.location.latitude, target.location.longitude], Math.max(map.getZoom(), 14), {
+    const lat = target?.location?.latitude;
+    const lng = target?.location?.longitude;
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+    try {
+      const nextZoom = Number.isFinite(map.getZoom()) ? Math.max(map.getZoom(), 14) : 14;
+      map.flyTo([lat, lng], nextZoom, {
         animate: true,
         duration: 0.45,
       });
+    } catch {
+      // Prevent Leaflet camera errors when container is resized rapidly
     }
   }, [focusCandidateId, candidates, map]);
 

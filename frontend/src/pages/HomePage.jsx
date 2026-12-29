@@ -106,10 +106,13 @@ export default function HomePage() {
       }
 
       if (requestIdRef.current !== reqId) return;
-      setAnalysisResult(res);
+      const safeSteps = Array.isArray(res?.agent_steps) ? res.agent_steps : [];
+      const safeCandidates = Array.isArray(res?.candidates) ? res.candidates : [];
+      const safeResult = { ...res, agent_steps: safeSteps, candidates: safeCandidates };
+      setAnalysisResult(safeResult);
 
       // Pemutaran ulang jejak eksekusi yang telah selesai dicatat
-      const total = res.agent_steps.length;
+      const total = safeSteps.length;
       for (let i = 1; i <= total; i += 1) {
         if (requestIdRef.current !== reqId) return;
         setVisibleSteps(i);
@@ -119,7 +122,7 @@ export default function HomePage() {
 
       if (requestIdRef.current !== reqId) return;
 
-      if (!res.candidates || res.candidates.length === 0) {
+      if (safeCandidates.length === 0) {
         setErrorMsg(
           'Tidak ditemukan lokasi yang memenuhi kriteria filter Anda. Naikkan batas sewa atau ubah target pasar.',
         );
@@ -127,7 +130,7 @@ export default function HomePage() {
         return;
       }
 
-      setSelectedCandidateId(res.candidates[0]?.id || null);
+      setSelectedCandidateId(safeCandidates[0]?.id || null);
       setStage('review');
       scrollPanelTop();
     } catch (err) {
@@ -493,6 +496,7 @@ export default function HomePage() {
                     onHoverCandidate={setHoveredCandidateId}
                     onApprove={handleApprove}
                     onRevise={handleRevise}
+                    aiMeta={analysisResult.ai_meta || null}
                     isRevising={isRevising}
                     isApproving={isApproving}
                   />

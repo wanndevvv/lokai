@@ -141,6 +141,32 @@ export function getAgentStepLabel(namaTool) {
 }
 
 /**
+ * Mengekstrak ringkasan metadata Gemini/LLM dari langkah compose_reasoning.
+ */
+export function extractAiMeta(steps = []) {
+  const step = steps.find((s) => (s.namaTool || s.nama_tool) === 'compose_reasoning');
+  if (!step) {
+    return {
+      llm_used: false,
+      provider: 'gemini',
+      model: null,
+      mode: 'template_deterministik',
+      fallback_reason: null,
+    };
+  }
+
+  const inp = step.input || {};
+  const out = step.output || {};
+  return {
+    llm_used: Boolean(inp.llm_used),
+    provider: inp.provider || 'gemini',
+    model: inp.model || null,
+    mode: out.mode || (inp.llm_used ? 'gemini_reasoning' : 'template_deterministik'),
+    fallback_reason: inp.reason || null,
+  };
+}
+
+/**
  * Serialisasi record Category, District, Location ke format JSON API.
  */
 export function serializeCategory(cat) {

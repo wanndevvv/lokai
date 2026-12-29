@@ -57,6 +57,37 @@ app.get('/api/health/live', (_req, res) => {
   res.status(200).json({ status: 'ok', service: 'lokai-backend' });
 });
 
+// Database warm-up endpoint (dipanggil ringan saat user membuka landing page)
+app.get('/api/health/warmup', async (_req, res) => {
+  const start = performance.now();
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    return res.status(200).json({
+      status: 'ok',
+      database: 'ready',
+      latency_ms: Math.round(performance.now() - start),
+    });
+  } catch (err) {
+    // Retry 1x untuk menangani transisi cold-start Neon
+    try {
+      await new Promise((r) => setTimeout(r, 800));
+      await prisma.$queryRaw`SELECT 1`;
+      return res.status(200).json({
+        status: 'ok',
+        database: 'ready',
+        retried: true,
+        latency_ms: Math.round(performance.now() - start),
+      });
+    } catch (retryErr) {
+      return res.status(503).json({
+        status: 'error',
+        database: 'unavailable',
+        error: retryErr.message || err.message,
+      });
+    }
+  }
+});
+
 // Readiness / Health Check (Backend + Neon DB + AI Service)
 app.get('/api/health', async (_req, res) => {
   let dbStatus = { connected: false };
@@ -103,6 +134,16 @@ app.use((err, _req, res, _next) => {
 const server = app.listen(env.port, () => {
   console.log(`LOKAI Backend berjalan di http://localhost:${env.port}`);
   console.log(`Swagger UI tersedia di http://localhost:${env.port}/api/docs`);
+
+  // Startup warm-up agar Neon DB langsung bangun saat backend menyala
+  const start = performance.now();
+  prisma.$queryRaw`SELECT 1`
+    .then(() => {
+      console.log(`[Neon DB] Ready (${Math.round(performance.now() - start)}ms)`);
+    })
+    .catch((err) => {
+      console.warn(`[Neon DB] Warm-up awal gagal (akan dicoba lagi saat request): ${err.message}`);
+    });
 });
 
 process.on('SIGINT', async () => {

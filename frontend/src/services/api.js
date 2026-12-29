@@ -382,33 +382,62 @@ function buildReason(loc, categoryName, districtName, revisionNote) {
   return `${revPrefix}Titik ini unggul untuk ${categoryName} di ${districtName} karena berada dekat area ${targetText} dengan ${loc.kompetitor_count} kompetitor langsung. ${loc.highlight}`;
 }
 
-async function fetchJson(url, options = {}) {
-  const res = await fetch(url, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.headers || {}),
-    },
-    ...options,
-  });
+async function fetchJson(url, options = {}, retries = 0) {
+  let lastError;
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    try {
+      const res = await fetch(url, {
+        headers: {
+          'Content-Type': 'application/json',
+          ...(options.headers || {}),
+        },
+        ...options,
+      });
 
-  const text = await res.text();
-  let data = null;
+      const text = await res.text();
+      let data = null;
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch {
+        data = null;
+      }
+
+      if (!res.ok) {
+        const err = new Error(data?.error || `Request gagal (${res.status} ${res.statusText})`);
+        err.status = res.status;
+        if (attempt < retries && res.status >= 502) {
+          lastError = err;
+          await delay(900 * (attempt + 1));
+          continue;
+        }
+        throw err;
+      }
+
+      return data;
+    } catch (err) {
+      lastError = err;
+      if (attempt < retries && (!err.status || err.status >= 502)) {
+        await delay(900 * (attempt + 1));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastError;
+}
+
+export async function warmupDatabase() {
+  if (USE_MOCK) return { status: 'mock' };
   try {
-    data = text ? JSON.parse(text) : null;
+    return await fetchJson(`${API_BASE_URL}/health/warmup`, {}, 1);
   } catch {
-    data = null;
+    return { status: 'unavailable' };
   }
-
-  if (!res.ok) {
-    throw new Error(data?.error || `Request gagal (${res.status} ${res.statusText})`);
-  }
-
-  return data;
 }
 
 export async function getMasterData() {
   if (!USE_MOCK) {
-    return fetchJson(`${API_BASE_URL}/master`);
+    return fetchJson(`${API_BASE_URL}/master`, {}, 2);
   }
   await delay(150);
   return { categories: MOCK_CATEGORIES, districts: MOCK_DISTRICTS };
