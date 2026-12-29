@@ -213,7 +213,7 @@ router.post('/', async (req, res, next) => {
         where: { id: plan.id },
         include: { costItems: { orderBy: { id: 'asc' } } },
       });
-    });
+    }, { maxWait: 10000, timeout: 30000 });
 
     return res.status(201).json(serializeCapitalPlan(saved));
   } catch (err) {
@@ -308,7 +308,7 @@ router.put('/:id/items', async (req, res, next) => {
         where: { id },
         include: { costItems: { orderBy: { id: 'asc' } } },
       });
-    });
+    }, { maxWait: 10000, timeout: 30000 });
 
     res.json(serializeCapitalPlan(updated));
   } catch (err) {
@@ -385,7 +385,7 @@ router.post('/:id/approve', async (req, res, next) => {
       });
 
       return plan;
-    });
+    }, { maxWait: 10000, timeout: 30000 });
 
     res.json(serializeCapitalPlan(updated));
   } catch (err) {

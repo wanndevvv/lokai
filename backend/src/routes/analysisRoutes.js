@@ -105,10 +105,10 @@ async function runAnalysisPipeline({ analysis, category, district, preferensi, c
     await tx.candidate.deleteMany({ where: { analysisId: analysis.id } });
     await tx.agentStep.deleteMany({ where: { analysisId: analysis.id } });
 
-    const createdCandidates = [];
-    for (const c of rawCandidates) {
-      const created = await tx.candidate.create({
-        data: {
+    let createdCandidates = [];
+    if (rawCandidates.length > 0) {
+      await tx.candidate.createMany({
+        data: rawCandidates.map((c) => ({
           analysisId: analysis.id,
           locationId: c.location_id,
           peringkat: c.peringkat,
@@ -117,31 +117,35 @@ async function runAnalysisPipeline({ analysis, category, district, preferensi, c
           alasan: c.alasan || '',
           // Semua kandidat belum terpilih secara final sebelum user menyetujui (HITL)
           dipilih: false,
-        },
+        })),
+      });
+      createdCandidates = await tx.candidate.findMany({
+        where: { analysisId: analysis.id },
+        orderBy: { peringkat: 'asc' },
         include: {
           location: {
             include: { businesses: true },
           },
         },
       });
-      createdCandidates.push(created);
     }
 
     const allStepsToSave = [...rawSteps, hitlStep];
-    const createdSteps = [];
-    for (const s of allStepsToSave) {
-      const created = await tx.agentStep.create({
-        data: {
-          analysisId: analysis.id,
-          urutan: s.urutan,
-          namaTool: s.nama_tool,
-          input: s.input || {},
-          output: s.output || {},
-          status: s.status || 'ok',
-        },
-      });
-      createdSteps.push(created);
-    }
+    const createdSteps =
+      allStepsToSave.length > 0
+        ? (
+            await tx.agentStep.createManyAndReturn({
+              data: allStepsToSave.map((s) => ({
+                analysisId: analysis.id,
+                urutan: s.urutan,
+                namaTool: s.nama_tool,
+                input: s.input || {},
+                output: s.output || {},
+                status: s.status || 'ok',
+              })),
+            })
+          ).sort((a, b) => a.urutan - b.urutan)
+        : [];
 
     const approval = hasCandidates
       ? await tx.approval.create({
@@ -174,7 +178,7 @@ async function runAnalysisPipeline({ analysis, category, district, preferensi, c
     });
 
     return { updatedAnalysis, createdCandidates, createdSteps, approval };
-  });
+  }, { maxWait: 10000, timeout: 30000 });
 
   return {
     analysis: {
@@ -451,7 +455,7 @@ router.post('/:id/approve', async (req, res, next) => {
       });
 
       return { updatedAnalysis, chosen, approval };
-    });
+    }, { maxWait: 10000, timeout: 30000 });
 
     res.json({
       analysis: {
