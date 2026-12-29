@@ -1,322 +1,2585 @@
 {
   "categories": [
-    { "id": 1, "nama": "Ayam Geprek", "kelompok": "makanan", "desc": "Usaha ayam goreng tepung geprek dengan aneka sambal khas." },
-    { "id": 2, "nama": "Bakso & Mie Ayam", "kelompok": "makanan", "desc": "Warung bakso sapi dan mie ayam gerobak atau ruko." },
-    { "id": 3, "nama": "Warkop & Mie Instan", "kelompok": "makanan", "desc": "Warung kopi sederhana dengan menu mie instan dan roti bakar." },
-    { "id": 4, "nama": "Martabak & Terang Bulan", "kelompok": "makanan", "desc": "Kedai martabak telur dan terang bulan manis malam hari." },
-    { "id": 5, "nama": "Nasi Goreng & Seafood", "kelompok": "makanan", "desc": "Warung makan nasi goreng, mie goreng, dan olahan seafood." },
-    { "id": 6, "nama": "Dimsum & Jajanan", "kelompok": "makanan", "desc": "Booth atau kedai dimsum ayam/udang dan jajanan kekinian." },
-    { "id": 7, "nama": "Kopi Susu Kekinian", "kelompok": "minuman", "desc": "Kedai kopi grab-and-go dengan menu es kopi susu gula aren." },
-    { "id": 8, "nama": "Teh Tarik & Es Teh", "kelompok": "minuman", "desc": "Booth minuman teh jumbo, teh tarik, dan teh buah segar." },
-    { "id": 9, "nama": "Boba & Milk Tea", "kelompok": "minuman", "desc": "Gerai minuman boba, milk tea, dan cheese tea." },
-    { "id": 10, "nama": "Jus Buah & Smoothie", "kelompok": "minuman", "desc": "Kedai jus buah segar tanpa pengawet dan smoothie sehat." }
+    {
+      "id": 1,
+      "nama": "Ayam Geprek",
+      "kelompok": "makanan",
+      "desc": "Usaha ayam goreng tepung geprek dengan aneka sambal khas."
+    },
+    {
+      "id": 2,
+      "nama": "Bakso & Mie Ayam",
+      "kelompok": "makanan",
+      "desc": "Warung bakso sapi dan mie ayam gerobak atau ruko."
+    },
+    {
+      "id": 3,
+      "nama": "Warkop & Mie Instan",
+      "kelompok": "makanan",
+      "desc": "Warung kopi sederhana dengan menu mie instan dan roti bakar."
+    },
+    {
+      "id": 4,
+      "nama": "Martabak & Terang Bulan",
+      "kelompok": "makanan",
+      "desc": "Kedai martabak telur dan terang bulan manis malam hari."
+    },
+    {
+      "id": 5,
+      "nama": "Nasi Goreng & Seafood",
+      "kelompok": "makanan",
+      "desc": "Warung makan nasi goreng, mie goreng, dan olahan seafood."
+    },
+    {
+      "id": 6,
+      "nama": "Dimsum & Jajanan",
+      "kelompok": "makanan",
+      "desc": "Booth atau kedai dimsum ayam/udang dan jajanan kekinian."
+    },
+    {
+      "id": 7,
+      "nama": "Kopi Susu Kekinian",
+      "kelompok": "minuman",
+      "desc": "Kedai kopi grab-and-go dengan menu es kopi susu gula aren."
+    },
+    {
+      "id": 8,
+      "nama": "Teh Tarik & Es Teh",
+      "kelompok": "minuman",
+      "desc": "Booth minuman teh jumbo, teh tarik, dan teh buah segar."
+    },
+    {
+      "id": 9,
+      "nama": "Boba & Milk Tea",
+      "kelompok": "minuman",
+      "desc": "Gerai minuman boba, milk tea, dan cheese tea."
+    },
+    {
+      "id": 10,
+      "nama": "Jus Buah & Smoothie",
+      "kelompok": "minuman",
+      "desc": "Kedai jus buah segar tanpa pengawet dan smoothie sehat."
+    }
   ],
   "cost_templates": [
-    { "id": 1, "categoryId": 1, "namaPos": "Booth / Gerobak & Renovasi Ringan", "tipe": "awal", "jumlah": 9850000 },
-    { "id": 2, "categoryId": 1, "namaPos": "Peralatan Masak & Kompor Gas", "tipe": "awal", "jumlah": 2950000 },
-    { "id": 3, "categoryId": 1, "namaPos": "Packaging & Peralatan Makan Awal", "tipe": "awal", "jumlah": 1050000 },
-    { "id": 4, "categoryId": 1, "namaPos": "Listrik, Air & Gas Bulanan", "tipe": "bulanan", "jumlah": 1400000 },
-    { "id": 5, "categoryId": 1, "namaPos": "Gaji Karyawan / Asisten", "tipe": "bulanan", "jumlah": 2400000 },
-    { "id": 6, "categoryId": 2, "namaPos": "Booth / Gerobak & Renovasi Ringan", "tipe": "awal", "jumlah": 6550000 },
-    { "id": 7, "categoryId": 2, "namaPos": "Peralatan Masak & Kompor Gas", "tipe": "awal", "jumlah": 3450000 },
-    { "id": 8, "categoryId": 2, "namaPos": "Packaging & Peralatan Makan Awal", "tipe": "awal", "jumlah": 1300000 },
-    { "id": 9, "categoryId": 2, "namaPos": "Listrik, Air & Gas Bulanan", "tipe": "bulanan", "jumlah": 1350000 },
-    { "id": 10, "categoryId": 2, "namaPos": "Gaji Karyawan / Asisten", "tipe": "bulanan", "jumlah": 2000000 },
-    { "id": 11, "categoryId": 3, "namaPos": "Booth / Gerobak & Renovasi Ringan", "tipe": "awal", "jumlah": 10200000 },
-    { "id": 12, "categoryId": 3, "namaPos": "Peralatan Masak & Kompor Gas", "tipe": "awal", "jumlah": 5600000 },
-    { "id": 13, "categoryId": 3, "namaPos": "Packaging & Peralatan Makan Awal", "tipe": "awal", "jumlah": 2150000 },
-    { "id": 14, "categoryId": 3, "namaPos": "Listrik, Air & Gas Bulanan", "tipe": "bulanan", "jumlah": 700000 },
-    { "id": 15, "categoryId": 3, "namaPos": "Gaji Karyawan / Asisten", "tipe": "bulanan", "jumlah": 3050000 },
-    { "id": 16, "categoryId": 4, "namaPos": "Booth / Gerobak & Renovasi Ringan", "tipe": "awal", "jumlah": 8050000 },
-    { "id": 17, "categoryId": 4, "namaPos": "Peralatan Masak & Kompor Gas", "tipe": "awal", "jumlah": 2650000 },
-    { "id": 18, "categoryId": 4, "namaPos": "Packaging & Peralatan Makan Awal", "tipe": "awal", "jumlah": 1050000 },
-    { "id": 19, "categoryId": 4, "namaPos": "Listrik, Air & Gas Bulanan", "tipe": "bulanan", "jumlah": 700000 },
-    { "id": 20, "categoryId": 4, "namaPos": "Gaji Karyawan / Asisten", "tipe": "bulanan", "jumlah": 2250000 },
-    { "id": 21, "categoryId": 5, "namaPos": "Booth / Gerobak & Renovasi Ringan", "tipe": "awal", "jumlah": 6450000 },
-    { "id": 22, "categoryId": 5, "namaPos": "Peralatan Masak & Kompor Gas", "tipe": "awal", "jumlah": 4600000 },
-    { "id": 23, "categoryId": 5, "namaPos": "Packaging & Peralatan Makan Awal", "tipe": "awal", "jumlah": 2250000 },
-    { "id": 24, "categoryId": 5, "namaPos": "Listrik, Air & Gas Bulanan", "tipe": "bulanan", "jumlah": 650000 },
-    { "id": 25, "categoryId": 5, "namaPos": "Gaji Karyawan / Asisten", "tipe": "bulanan", "jumlah": 3000000 },
-    { "id": 26, "categoryId": 6, "namaPos": "Booth / Gerobak & Renovasi Ringan", "tipe": "awal", "jumlah": 6150000 },
-    { "id": 27, "categoryId": 6, "namaPos": "Peralatan Masak & Kompor Gas", "tipe": "awal", "jumlah": 5500000 },
-    { "id": 28, "categoryId": 6, "namaPos": "Packaging & Peralatan Makan Awal", "tipe": "awal", "jumlah": 2350000 },
-    { "id": 29, "categoryId": 6, "namaPos": "Listrik, Air & Gas Bulanan", "tipe": "bulanan", "jumlah": 1350000 },
-    { "id": 30, "categoryId": 6, "namaPos": "Gaji Karyawan / Asisten", "tipe": "bulanan", "jumlah": 2950000 },
-    { "id": 31, "categoryId": 7, "namaPos": "Booth Container / Meja Bar", "tipe": "awal", "jumlah": 7000000 },
-    { "id": 32, "categoryId": 7, "namaPos": "Mesin Cup Sealer, Blender & Dispenser", "tipe": "awal", "jumlah": 3850000 },
-    { "id": 33, "categoryId": 7, "namaPos": "Cup, Sedotan & Branding Awal", "tipe": "awal", "jumlah": 1750000 },
-    { "id": 34, "categoryId": 7, "namaPos": "Listrik & Air Bulanan", "tipe": "bulanan", "jumlah": 1050000 },
-    { "id": 35, "categoryId": 7, "namaPos": "Gaji Barista / Karyawan", "tipe": "bulanan", "jumlah": 2200000 },
-    { "id": 36, "categoryId": 8, "namaPos": "Booth Container / Meja Bar", "tipe": "awal", "jumlah": 3550000 },
-    { "id": 37, "categoryId": 8, "namaPos": "Mesin Cup Sealer, Blender & Dispenser", "tipe": "awal", "jumlah": 3350000 },
-    { "id": 38, "categoryId": 8, "namaPos": "Cup, Sedotan & Branding Awal", "tipe": "awal", "jumlah": 1700000 },
-    { "id": 39, "categoryId": 8, "namaPos": "Listrik & Air Bulanan", "tipe": "bulanan", "jumlah": 800000 },
-    { "id": 40, "categoryId": 8, "namaPos": "Gaji Barista / Karyawan", "tipe": "bulanan", "jumlah": 2200000 },
-    { "id": 41, "categoryId": 9, "namaPos": "Booth Container / Meja Bar", "tipe": "awal", "jumlah": 4800000 },
-    { "id": 42, "categoryId": 9, "namaPos": "Mesin Cup Sealer, Blender & Dispenser", "tipe": "awal", "jumlah": 3800000 },
-    { "id": 43, "categoryId": 9, "namaPos": "Cup, Sedotan & Branding Awal", "tipe": "awal", "jumlah": 1500000 },
-    { "id": 44, "categoryId": 9, "namaPos": "Listrik & Air Bulanan", "tipe": "bulanan", "jumlah": 550000 },
-    { "id": 45, "categoryId": 9, "namaPos": "Gaji Barista / Karyawan", "tipe": "bulanan", "jumlah": 1800000 },
-    { "id": 46, "categoryId": 10, "namaPos": "Booth Container / Meja Bar", "tipe": "awal", "jumlah": 6700000 },
-    { "id": 47, "categoryId": 10, "namaPos": "Mesin Cup Sealer, Blender & Dispenser", "tipe": "awal", "jumlah": 2800000 },
-    { "id": 48, "categoryId": 10, "namaPos": "Cup, Sedotan & Branding Awal", "tipe": "awal", "jumlah": 1550000 },
-    { "id": 49, "categoryId": 10, "namaPos": "Listrik & Air Bulanan", "tipe": "bulanan", "jumlah": 800000 },
-    { "id": 50, "categoryId": 10, "namaPos": "Gaji Barista / Karyawan", "tipe": "bulanan", "jumlah": 2150000 }
+    {
+      "id": 1,
+      "categoryId": 1,
+      "namaPos": "Booth / Gerobak & Renovasi Ringan",
+      "tipe": "awal",
+      "jumlah": 5500000
+    },
+    {
+      "id": 2,
+      "categoryId": 1,
+      "namaPos": "Peralatan Masak & Kompor Gas",
+      "tipe": "awal",
+      "jumlah": 3850000
+    },
+    {
+      "id": 3,
+      "categoryId": 1,
+      "namaPos": "Packaging & Peralatan Makan Awal",
+      "tipe": "awal",
+      "jumlah": 2050000
+    },
+    {
+      "id": 4,
+      "categoryId": 1,
+      "namaPos": "Listrik, Air & Gas Bulanan",
+      "tipe": "bulanan",
+      "jumlah": 1150000
+    },
+    {
+      "id": 5,
+      "categoryId": 1,
+      "namaPos": "Gaji Karyawan / Asisten",
+      "tipe": "bulanan",
+      "jumlah": 3150000
+    },
+    {
+      "id": 6,
+      "categoryId": 2,
+      "namaPos": "Booth / Gerobak & Renovasi Ringan",
+      "tipe": "awal",
+      "jumlah": 11700000
+    },
+    {
+      "id": 7,
+      "categoryId": 2,
+      "namaPos": "Peralatan Masak & Kompor Gas",
+      "tipe": "awal",
+      "jumlah": 6500000
+    },
+    {
+      "id": 8,
+      "categoryId": 2,
+      "namaPos": "Packaging & Peralatan Makan Awal",
+      "tipe": "awal",
+      "jumlah": 1200000
+    },
+    {
+      "id": 9,
+      "categoryId": 2,
+      "namaPos": "Listrik, Air & Gas Bulanan",
+      "tipe": "bulanan",
+      "jumlah": 850000
+    },
+    {
+      "id": 10,
+      "categoryId": 2,
+      "namaPos": "Gaji Karyawan / Asisten",
+      "tipe": "bulanan",
+      "jumlah": 3050000
+    },
+    {
+      "id": 11,
+      "categoryId": 3,
+      "namaPos": "Booth / Gerobak & Renovasi Ringan",
+      "tipe": "awal",
+      "jumlah": 9700000
+    },
+    {
+      "id": 12,
+      "categoryId": 3,
+      "namaPos": "Peralatan Masak & Kompor Gas",
+      "tipe": "awal",
+      "jumlah": 4850000
+    },
+    {
+      "id": 13,
+      "categoryId": 3,
+      "namaPos": "Packaging & Peralatan Makan Awal",
+      "tipe": "awal",
+      "jumlah": 1900000
+    },
+    {
+      "id": 14,
+      "categoryId": 3,
+      "namaPos": "Listrik, Air & Gas Bulanan",
+      "tipe": "bulanan",
+      "jumlah": 1400000
+    },
+    {
+      "id": 15,
+      "categoryId": 3,
+      "namaPos": "Gaji Karyawan / Asisten",
+      "tipe": "bulanan",
+      "jumlah": 3000000
+    },
+    {
+      "id": 16,
+      "categoryId": 4,
+      "namaPos": "Booth / Gerobak & Renovasi Ringan",
+      "tipe": "awal",
+      "jumlah": 9100000
+    },
+    {
+      "id": 17,
+      "categoryId": 4,
+      "namaPos": "Peralatan Masak & Kompor Gas",
+      "tipe": "awal",
+      "jumlah": 6050000
+    },
+    {
+      "id": 18,
+      "categoryId": 4,
+      "namaPos": "Packaging & Peralatan Makan Awal",
+      "tipe": "awal",
+      "jumlah": 2050000
+    },
+    {
+      "id": 19,
+      "categoryId": 4,
+      "namaPos": "Listrik, Air & Gas Bulanan",
+      "tipe": "bulanan",
+      "jumlah": 1400000
+    },
+    {
+      "id": 20,
+      "categoryId": 4,
+      "namaPos": "Gaji Karyawan / Asisten",
+      "tipe": "bulanan",
+      "jumlah": 3050000
+    },
+    {
+      "id": 21,
+      "categoryId": 5,
+      "namaPos": "Booth / Gerobak & Renovasi Ringan",
+      "tipe": "awal",
+      "jumlah": 8200000
+    },
+    {
+      "id": 22,
+      "categoryId": 5,
+      "namaPos": "Peralatan Masak & Kompor Gas",
+      "tipe": "awal",
+      "jumlah": 3500000
+    },
+    {
+      "id": 23,
+      "categoryId": 5,
+      "namaPos": "Packaging & Peralatan Makan Awal",
+      "tipe": "awal",
+      "jumlah": 1000000
+    },
+    {
+      "id": 24,
+      "categoryId": 5,
+      "namaPos": "Listrik, Air & Gas Bulanan",
+      "tipe": "bulanan",
+      "jumlah": 1250000
+    },
+    {
+      "id": 25,
+      "categoryId": 5,
+      "namaPos": "Gaji Karyawan / Asisten",
+      "tipe": "bulanan",
+      "jumlah": 1950000
+    },
+    {
+      "id": 26,
+      "categoryId": 6,
+      "namaPos": "Booth / Gerobak & Renovasi Ringan",
+      "tipe": "awal",
+      "jumlah": 5450000
+    },
+    {
+      "id": 27,
+      "categoryId": 6,
+      "namaPos": "Peralatan Masak & Kompor Gas",
+      "tipe": "awal",
+      "jumlah": 3700000
+    },
+    {
+      "id": 28,
+      "categoryId": 6,
+      "namaPos": "Packaging & Peralatan Makan Awal",
+      "tipe": "awal",
+      "jumlah": 1200000
+    },
+    {
+      "id": 29,
+      "categoryId": 6,
+      "namaPos": "Listrik, Air & Gas Bulanan",
+      "tipe": "bulanan",
+      "jumlah": 1050000
+    },
+    {
+      "id": 30,
+      "categoryId": 6,
+      "namaPos": "Gaji Karyawan / Asisten",
+      "tipe": "bulanan",
+      "jumlah": 1800000
+    },
+    {
+      "id": 31,
+      "categoryId": 7,
+      "namaPos": "Booth Container / Meja Bar",
+      "tipe": "awal",
+      "jumlah": 9250000
+    },
+    {
+      "id": 32,
+      "categoryId": 7,
+      "namaPos": "Mesin Cup Sealer, Blender & Dispenser",
+      "tipe": "awal",
+      "jumlah": 6100000
+    },
+    {
+      "id": 33,
+      "categoryId": 7,
+      "namaPos": "Cup, Sedotan & Branding Awal",
+      "tipe": "awal",
+      "jumlah": 1450000
+    },
+    {
+      "id": 34,
+      "categoryId": 7,
+      "namaPos": "Listrik & Air Bulanan",
+      "tipe": "bulanan",
+      "jumlah": 650000
+    },
+    {
+      "id": 35,
+      "categoryId": 7,
+      "namaPos": "Gaji Barista / Karyawan",
+      "tipe": "bulanan",
+      "jumlah": 2450000
+    },
+    {
+      "id": 36,
+      "categoryId": 8,
+      "namaPos": "Booth Container / Meja Bar",
+      "tipe": "awal",
+      "jumlah": 5600000
+    },
+    {
+      "id": 37,
+      "categoryId": 8,
+      "namaPos": "Mesin Cup Sealer, Blender & Dispenser",
+      "tipe": "awal",
+      "jumlah": 4900000
+    },
+    {
+      "id": 38,
+      "categoryId": 8,
+      "namaPos": "Cup, Sedotan & Branding Awal",
+      "tipe": "awal",
+      "jumlah": 1550000
+    },
+    {
+      "id": 39,
+      "categoryId": 8,
+      "namaPos": "Listrik & Air Bulanan",
+      "tipe": "bulanan",
+      "jumlah": 850000
+    },
+    {
+      "id": 40,
+      "categoryId": 8,
+      "namaPos": "Gaji Barista / Karyawan",
+      "tipe": "bulanan",
+      "jumlah": 2700000
+    },
+    {
+      "id": 41,
+      "categoryId": 9,
+      "namaPos": "Booth Container / Meja Bar",
+      "tipe": "awal",
+      "jumlah": 8850000
+    },
+    {
+      "id": 42,
+      "categoryId": 9,
+      "namaPos": "Mesin Cup Sealer, Blender & Dispenser",
+      "tipe": "awal",
+      "jumlah": 2650000
+    },
+    {
+      "id": 43,
+      "categoryId": 9,
+      "namaPos": "Cup, Sedotan & Branding Awal",
+      "tipe": "awal",
+      "jumlah": 1500000
+    },
+    {
+      "id": 44,
+      "categoryId": 9,
+      "namaPos": "Listrik & Air Bulanan",
+      "tipe": "bulanan",
+      "jumlah": 550000
+    },
+    {
+      "id": 45,
+      "categoryId": 9,
+      "namaPos": "Gaji Barista / Karyawan",
+      "tipe": "bulanan",
+      "jumlah": 2750000
+    },
+    {
+      "id": 46,
+      "categoryId": 10,
+      "namaPos": "Booth Container / Meja Bar",
+      "tipe": "awal",
+      "jumlah": 8000000
+    },
+    {
+      "id": 47,
+      "categoryId": 10,
+      "namaPos": "Mesin Cup Sealer, Blender & Dispenser",
+      "tipe": "awal",
+      "jumlah": 4450000
+    },
+    {
+      "id": 48,
+      "categoryId": 10,
+      "namaPos": "Cup, Sedotan & Branding Awal",
+      "tipe": "awal",
+      "jumlah": 1400000
+    },
+    {
+      "id": 49,
+      "categoryId": 10,
+      "namaPos": "Listrik & Air Bulanan",
+      "tipe": "bulanan",
+      "jumlah": 950000
+    },
+    {
+      "id": 50,
+      "categoryId": 10,
+      "namaPos": "Gaji Barista / Karyawan",
+      "tipe": "bulanan",
+      "jumlah": 1900000
+    }
   ],
   "districts": [
-    { "id": 1, "namaKecamatan": "Medan Tembung", "tagline": "Koridor kampus & permukiman padat dekat UNIMED dan UIN SU", "centerLat": "3.605420", "centerLng": "98.716540" },
-    { "id": 2, "namaKecamatan": "Medan Sunggal", "tagline": "Kawasan komersial ramai akses Ring Road dan pusat kuliner", "centerLat": "3.575110", "centerLng": "98.622850" },
-    { "id": 3, "namaKecamatan": "Medan Selayang", "tagline": "Area mahasiswa USU & Setia Budi dengan trafik malam tinggi", "centerLat": "3.553620", "centerLng": "98.640980" },
-    { "id": 4, "namaKecamatan": "Medan Baru", "tagline": "Pusat kampus, perkantoran, dan nongkrong favorit anak muda", "centerLat": "3.568940", "centerLng": "98.659210" },
-    { "id": 5, "namaKecamatan": "Medan Petisah", "tagline": "Koridor bisnis, perkantoran, dan pusat perbelanjaan kota", "centerLat": "3.588750", "centerLng": "98.663410" },
-    { "id": 6, "namaKecamatan": "Medan Kota", "tagline": "Kawasan pusat kota, sekolah favorit, dan perdagangan tradisional", "centerLat": "3.577820", "centerLng": "98.690120" },
-    { "id": 7, "namaKecamatan": "Medan Area", "tagline": "Permukiman padat dengan daya beli kuliner harian yang stabil", "centerLat": "3.579410", "centerLng": "98.705890" },
-    { "id": 8, "namaKecamatan": "Medan Denai", "tagline": "Lingkungan perumahan berkembang dengan jalur arteri ramai", "centerLat": "3.576340", "centerLng": "98.718650" },
-    { "id": 9, "namaKecamatan": "Medan Johor", "tagline": "Kawasan hunian modern, kafe kekinian, dan keluarga muda", "centerLat": "3.532190", "centerLng": "98.674320" },
-    { "id": 10, "namaKecamatan": "Medan Helvetia", "tagline": "Akses strategis pemukiman, sekolah, dan pusat perbelanjaan", "centerLat": "3.604850", "centerLng": "98.634720" }
+    {
+      "id": 1,
+      "namaKecamatan": "Medan Amplas",
+      "tagline": "Gerbang selatan kota dengan terminal terpadu dan akses tol",
+      "centerLat": "3.538700",
+      "centerLng": "98.716500"
+    },
+    {
+      "id": 2,
+      "namaKecamatan": "Medan Area",
+      "tagline": "Permukiman padat dan kawasan kuliner tradisional ramai",
+      "centerLat": "3.579410",
+      "centerLng": "98.705890"
+    },
+    {
+      "id": 3,
+      "namaKecamatan": "Medan Barat",
+      "tagline": "Kawasan bersejarah Kesawan, bisnis, dan perkantoran kota",
+      "centerLat": "3.599300",
+      "centerLng": "98.667500"
+    },
+    {
+      "id": 4,
+      "namaKecamatan": "Medan Baru",
+      "tagline": "Pusat kampus, perkantoran, dan nongkrong favorit anak muda",
+      "centerLat": "3.568940",
+      "centerLng": "98.659210"
+    },
+    {
+      "id": 5,
+      "namaKecamatan": "Medan Belawan",
+      "tagline": "Kawasan pelabuhan laut utama dan aktivitas pekerja maritim",
+      "centerLat": "3.776400",
+      "centerLng": "98.685200"
+    },
+    {
+      "id": 6,
+      "namaKecamatan": "Medan Deli",
+      "tagline": "Koridor industri KIM dan permukiman pekerja padat",
+      "centerLat": "3.661100",
+      "centerLng": "98.672800"
+    },
+    {
+      "id": 7,
+      "namaKecamatan": "Medan Denai",
+      "tagline": "Lingkungan perumahan berkembang dengan jalur arteri ramai",
+      "centerLat": "3.576340",
+      "centerLng": "98.718650"
+    },
+    {
+      "id": 8,
+      "namaKecamatan": "Medan Helvetia",
+      "tagline": "Akses strategis pemukiman, sekolah, dan pusat perbelanjaan",
+      "centerLat": "3.604850",
+      "centerLng": "98.634720"
+    },
+    {
+      "id": 9,
+      "namaKecamatan": "Medan Johor",
+      "tagline": "Kawasan hunian modern, kafe kekinian, dan keluarga muda",
+      "centerLat": "3.532190",
+      "centerLng": "98.674320"
+    },
+    {
+      "id": 10,
+      "namaKecamatan": "Medan Kota",
+      "tagline": "Kawasan pusat kota, sekolah favorit, dan perdagangan",
+      "centerLat": "3.583879",
+      "centerLng": "98.686898"
+    },
+    {
+      "id": 11,
+      "namaKecamatan": "Medan Labuhan",
+      "tagline": "Pusat aktivitas utara kota dekat kawasan industri dan perumahan",
+      "centerLat": "3.722400",
+      "centerLng": "98.674200"
+    },
+    {
+      "id": 12,
+      "namaKecamatan": "Medan Maimun",
+      "tagline": "Kawasan Istana Maimun, perkantoran, dan pusat kuliner malam",
+      "centerLat": "3.572100",
+      "centerLng": "98.683400"
+    },
+    {
+      "id": 13,
+      "namaKecamatan": "Medan Marelan",
+      "tagline": "Kawasan hunian pesat di Medan utara dengan pasar tradisional",
+      "centerLat": "3.694700",
+      "centerLng": "98.655800"
+    },
+    {
+      "id": 14,
+      "namaKecamatan": "Medan Perjuangan",
+      "tagline": "Area perdagangan padat dan akses cepat ke pusat kota",
+      "centerLat": "3.603200",
+      "centerLng": "98.693900"
+    },
+    {
+      "id": 15,
+      "namaKecamatan": "Medan Petisah",
+      "tagline": "Koridor bisnis, mal, dan perkantoran pusat kota",
+      "centerLat": "3.588750",
+      "centerLng": "98.663410"
+    },
+    {
+      "id": 16,
+      "namaKecamatan": "Medan Polonia",
+      "tagline": "Kawasan elite, perkantoran, dan pusat hiburan malam",
+      "centerLat": "3.565300",
+      "centerLng": "98.674800"
+    },
+    {
+      "id": 17,
+      "namaKecamatan": "Medan Selayang",
+      "tagline": "Area mahasiswa USU & Setia Budi dengan trafik malam tinggi",
+      "centerLat": "3.553620",
+      "centerLng": "98.640980"
+    },
+    {
+      "id": 18,
+      "namaKecamatan": "Medan Sunggal",
+      "tagline": "Kawasan komersial ramai akses Ring Road dan pusat kuliner",
+      "centerLat": "3.575110",
+      "centerLng": "98.622850"
+    },
+    {
+      "id": 19,
+      "namaKecamatan": "Medan Tembung",
+      "tagline": "Koridor kampus & permukiman padat dekat UNIMED dan UIN SU",
+      "centerLat": "3.605420",
+      "centerLng": "98.716540"
+    },
+    {
+      "id": 20,
+      "namaKecamatan": "Medan Timur",
+      "tagline": "Jalur komersial Perintis Kemerdekaan dan area perkantoran",
+      "centerLat": "3.606800",
+      "centerLng": "98.683500"
+    },
+    {
+      "id": 21,
+      "namaKecamatan": "Medan Tuntungan",
+      "tagline": "Koridor gerbang barat-selatan menuju Berastagi dan perumahan",
+      "centerLat": "3.513200",
+      "centerLng": "98.617200"
+    }
   ],
   "locations": [
-    { "id": 1, "districtId": 1, "namaJalan": "Jl. Willem Iskandar", "latitude": "3.612791", "longitude": "98.722054", "tingkatKeramaian": 2, "dekatKampus": true, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 4700000, "minSewaBulan": 6, "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai." },
-    { "id": 2, "districtId": 1, "namaJalan": "Jl. Letda Sujono", "latitude": "3.607276", "longitude": "98.721450", "tingkatKeramaian": 2, "dekatKampus": false, "dekatSekolah": false, "dekatKantor": false, "sewaPerBulan": 3400000, "minSewaBulan": 1, "highlight": "Area mahasiswa dengan jam sibuk makan siang dan malam hari." },
-    { "id": 3, "districtId": 1, "namaJalan": "Jl. Tuasan", "latitude": "3.602543", "longitude": "98.715422", "tingkatKeramaian": 4, "dekatKampus": true, "dekatSekolah": true, "dekatKantor": true, "sewaPerBulan": 2900000, "minSewaBulan": 1, "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama." },
-    { "id": 4, "districtId": 1, "namaJalan": "Jl. Pancing", "latitude": "3.608039", "longitude": "98.708647", "tingkatKeramaian": 3, "dekatKampus": true, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 2900000, "minSewaBulan": 3, "highlight": "Lingkungan residensial padat dengan banyak pelanggan tetap harian." },
-    { "id": 5, "districtId": 1, "namaJalan": "Jl. Mandala By Pass", "latitude": "3.609851", "longitude": "98.724768", "tingkatKeramaian": 2, "dekatKampus": false, "dekatSekolah": false, "dekatKantor": false, "sewaPerBulan": 3400000, "minSewaBulan": 1, "highlight": "Berada di jalur pulang kantor, cocok untuk konsep grab-and-go maupun dine-in." },
-    { "id": 6, "districtId": 1, "namaJalan": "Jl. Selamat Ketaren", "latitude": "3.598484", "longitude": "98.727170", "tingkatKeramaian": 4, "dekatKampus": true, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 3300000, "minSewaBulan": 12, "highlight": "Teras cukup lega untuk tambahan 4-6 meja kecil dan spanduk promosi." },
-    { "id": 7, "districtId": 2, "namaJalan": "Jl. Ring Road Gagak Hitam", "latitude": "3.566539", "longitude": "98.614201", "tingkatKeramaian": 4, "dekatKampus": false, "dekatSekolah": false, "dekatKantor": false, "sewaPerBulan": 6400000, "minSewaBulan": 3, "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai." },
-    { "id": 8, "districtId": 2, "namaJalan": "Jl. TB Simatupang", "latitude": "3.575339", "longitude": "98.613032", "tingkatKeramaian": 2, "dekatKampus": true, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 2400000, "minSewaBulan": 1, "highlight": "Area mahasiswa dengan jam sibuk makan siang dan malam hari." },
-    { "id": 9, "districtId": 2, "namaJalan": "Jl. Sunggal", "latitude": "3.572344", "longitude": "98.625151", "tingkatKeramaian": 5, "dekatKampus": false, "dekatSekolah": false, "dekatKantor": false, "sewaPerBulan": 5900000, "minSewaBulan": 1, "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama." },
-    { "id": 10, "districtId": 2, "namaJalan": "Jl. Kasuari", "latitude": "3.579471", "longitude": "98.623737", "tingkatKeramaian": 4, "dekatKampus": true, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 4400000, "minSewaBulan": 6, "highlight": "Lingkungan residensial padat dengan banyak pelanggan tetap harian." },
-    { "id": 11, "districtId": 2, "namaJalan": "Jl. Amal", "latitude": "3.586435", "longitude": "98.629137", "tingkatKeramaian": 2, "dekatKampus": false, "dekatSekolah": true, "dekatKantor": true, "sewaPerBulan": 4000000, "minSewaBulan": 6, "highlight": "Berada di jalur pulang kantor, cocok untuk konsep grab-and-go maupun dine-in." },
-    { "id": 12, "districtId": 2, "namaJalan": "Jl. Rajawali", "latitude": "3.581410", "longitude": "98.623795", "tingkatKeramaian": 2, "dekatKampus": false, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 4200000, "minSewaBulan": 6, "highlight": "Teras cukup lega untuk tambahan 4-6 meja kecil dan spanduk promosi." },
-    { "id": 13, "districtId": 3, "namaJalan": "Jl. Dr. Mansyur", "latitude": "3.547367", "longitude": "98.634761", "tingkatKeramaian": 2, "dekatKampus": false, "dekatSekolah": false, "dekatKantor": false, "sewaPerBulan": 2200000, "minSewaBulan": 3, "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai." },
-    { "id": 14, "districtId": 3, "namaJalan": "Jl. Setia Budi", "latitude": "3.544701", "longitude": "98.640387", "tingkatKeramaian": 3, "dekatKampus": true, "dekatSekolah": false, "dekatKantor": false, "sewaPerBulan": 3700000, "minSewaBulan": 3, "highlight": "Area mahasiswa dengan jam sibuk makan siang dan malam hari." },
-    { "id": 15, "districtId": 3, "namaJalan": "Jl. Flamboyan Raya", "latitude": "3.558731", "longitude": "98.638556", "tingkatKeramaian": 4, "dekatKampus": false, "dekatSekolah": true, "dekatKantor": true, "sewaPerBulan": 5200000, "minSewaBulan": 1, "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama." },
-    { "id": 16, "districtId": 3, "namaJalan": "Jl. Ngumban Surbakti", "latitude": "3.549734", "longitude": "98.643099", "tingkatKeramaian": 3, "dekatKampus": true, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 6400000, "minSewaBulan": 3, "highlight": "Lingkungan residensial padat dengan banyak pelanggan tetap harian." },
-    { "id": 17, "districtId": 3, "namaJalan": "Jl. Bunga Cempaka", "latitude": "3.543238", "longitude": "98.629734", "tingkatKeramaian": 4, "dekatKampus": true, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 2100000, "minSewaBulan": 3, "highlight": "Berada di jalur pulang kantor, cocok untuk konsep grab-and-go maupun dine-in." },
-    { "id": 18, "districtId": 3, "namaJalan": "Jl. Kenanga Raya", "latitude": "3.558980", "longitude": "98.650157", "tingkatKeramaian": 5, "dekatKampus": false, "dekatSekolah": false, "dekatKantor": true, "sewaPerBulan": 3500000, "minSewaBulan": 1, "highlight": "Teras cukup lega untuk tambahan 4-6 meja kecil dan spanduk promosi." },
-    { "id": 19, "districtId": 4, "namaJalan": "Jl. Iskandar Muda", "latitude": "3.572756", "longitude": "98.655713", "tingkatKeramaian": 5, "dekatKampus": false, "dekatSekolah": true, "dekatKantor": true, "sewaPerBulan": 5400000, "minSewaBulan": 1, "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai." },
-    { "id": 20, "districtId": 4, "namaJalan": "Jl. Jamin Ginting", "latitude": "3.558395", "longitude": "98.664687", "tingkatKeramaian": 2, "dekatKampus": true, "dekatSekolah": true, "dekatKantor": true, "sewaPerBulan": 3600000, "minSewaBulan": 3, "highlight": "Area mahasiswa dengan jam sibuk makan siang dan malam hari." },
-    { "id": 21, "districtId": 4, "namaJalan": "Jl. Abdullah Lubis", "latitude": "3.563625", "longitude": "98.653205", "tingkatKeramaian": 2, "dekatKampus": false, "dekatSekolah": false, "dekatKantor": true, "sewaPerBulan": 5200000, "minSewaBulan": 1, "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama." },
-    { "id": 22, "districtId": 4, "namaJalan": "Jl. Wahid Hasyim", "latitude": "3.580196", "longitude": "98.669443", "tingkatKeramaian": 3, "dekatKampus": true, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 2900000, "minSewaBulan": 1, "highlight": "Lingkungan residensial padat dengan banyak pelanggan tetap harian." },
-    { "id": 23, "districtId": 4, "namaJalan": "Jl. Darussalam", "latitude": "3.560891", "longitude": "98.647262", "tingkatKeramaian": 5, "dekatKampus": false, "dekatSekolah": false, "dekatKantor": true, "sewaPerBulan": 3700000, "minSewaBulan": 12, "highlight": "Berada di jalur pulang kantor, cocok untuk konsep grab-and-go maupun dine-in." },
-    { "id": 24, "districtId": 4, "namaJalan": "Jl. Hasanuddin", "latitude": "3.560655", "longitude": "98.654331", "tingkatKeramaian": 2, "dekatKampus": false, "dekatSekolah": true, "dekatKantor": true, "sewaPerBulan": 6400000, "minSewaBulan": 1, "highlight": "Teras cukup lega untuk tambahan 4-6 meja kecil dan spanduk promosi." },
-    { "id": 25, "districtId": 5, "namaJalan": "Jl. Gatot Subroto", "latitude": "3.590770", "longitude": "98.663478", "tingkatKeramaian": 3, "dekatKampus": false, "dekatSekolah": true, "dekatKantor": true, "sewaPerBulan": 2000000, "minSewaBulan": 1, "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai." },
-    { "id": 26, "districtId": 5, "namaJalan": "Jl. S. Parman", "latitude": "3.592955", "longitude": "98.657055", "tingkatKeramaian": 2, "dekatKampus": true, "dekatSekolah": false, "dekatKantor": true, "sewaPerBulan": 6300000, "minSewaBulan": 12, "highlight": "Area mahasiswa dengan jam sibuk makan siang dan malam hari." },
-    { "id": 27, "districtId": 5, "namaJalan": "Jl. Iskandar Muda Petisah", "latitude": "3.592527", "longitude": "98.664975", "tingkatKeramaian": 4, "dekatKampus": true, "dekatSekolah": false, "dekatKantor": true, "sewaPerBulan": 3700000, "minSewaBulan": 12, "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama." },
-    { "id": 28, "districtId": 5, "namaJalan": "Jl. Rotan", "latitude": "3.579891", "longitude": "98.666902", "tingkatKeramaian": 5, "dekatKampus": false, "dekatSekolah": false, "dekatKantor": true, "sewaPerBulan": 4200000, "minSewaBulan": 1, "highlight": "Lingkungan residensial padat dengan banyak pelanggan tetap harian." },
-    { "id": 29, "districtId": 5, "namaJalan": "Jl. Nibung Raya", "latitude": "3.578508", "longitude": "98.656526", "tingkatKeramaian": 4, "dekatKampus": false, "dekatSekolah": false, "dekatKantor": false, "sewaPerBulan": 2600000, "minSewaBulan": 6, "highlight": "Berada di jalur pulang kantor, cocok untuk konsep grab-and-go maupun dine-in." },
-    { "id": 30, "districtId": 5, "namaJalan": "Jl. Sekip", "latitude": "3.583590", "longitude": "98.661926", "tingkatKeramaian": 4, "dekatKampus": true, "dekatSekolah": false, "dekatKantor": true, "sewaPerBulan": 5900000, "minSewaBulan": 1, "highlight": "Teras cukup lega untuk tambahan 4-6 meja kecil dan spanduk promosi." },
-    { "id": 31, "districtId": 6, "namaJalan": "Jl. Sisingamangaraja", "latitude": "3.588354", "longitude": "98.681343", "tingkatKeramaian": 2, "dekatKampus": false, "dekatSekolah": true, "dekatKantor": true, "sewaPerBulan": 2400000, "minSewaBulan": 3, "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai." },
-    { "id": 32, "districtId": 6, "namaJalan": "Jl. Pandu", "latitude": "3.583043", "longitude": "98.683006", "tingkatKeramaian": 4, "dekatKampus": false, "dekatSekolah": false, "dekatKantor": false, "sewaPerBulan": 5700000, "minSewaBulan": 1, "highlight": "Area mahasiswa dengan jam sibuk makan siang dan malam hari." },
-    { "id": 33, "districtId": 6, "namaJalan": "Jl. Cirebon", "latitude": "3.581043", "longitude": "98.698024", "tingkatKeramaian": 2, "dekatKampus": false, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 1500000, "minSewaBulan": 3, "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama." },
-    { "id": 34, "districtId": 6, "namaJalan": "Jl. Sutomo Ujung", "latitude": "3.583610", "longitude": "98.691360", "tingkatKeramaian": 5, "dekatKampus": true, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 6200000, "minSewaBulan": 3, "highlight": "Lingkungan residensial padat dengan banyak pelanggan tetap harian." },
-    { "id": 35, "districtId": 6, "namaJalan": "Jl. Amaliun", "latitude": "3.578914", "longitude": "98.698150", "tingkatKeramaian": 3, "dekatKampus": true, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 5100000, "minSewaBulan": 1, "highlight": "Berada di jalur pulang kantor, cocok untuk konsep grab-and-go maupun dine-in." },
-    { "id": 36, "districtId": 6, "namaJalan": "Jl. Mahkamah", "latitude": "3.587394", "longitude": "98.683162", "tingkatKeramaian": 3, "dekatKampus": false, "dekatSekolah": false, "dekatKantor": false, "sewaPerBulan": 2400000, "minSewaBulan": 3, "highlight": "Teras cukup lega untuk tambahan 4-6 meja kecil dan spanduk promosi." },
-    { "id": 37, "districtId": 7, "namaJalan": "Jl. AR Hakim", "latitude": "3.589628", "longitude": "98.699572", "tingkatKeramaian": 3, "dekatKampus": false, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 3000000, "minSewaBulan": 6, "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai." },
-    { "id": 38, "districtId": 7, "namaJalan": "Jl. Denai", "latitude": "3.586187", "longitude": "98.703771", "tingkatKeramaian": 3, "dekatKampus": true, "dekatSekolah": false, "dekatKantor": false, "sewaPerBulan": 3700000, "minSewaBulan": 1, "highlight": "Area mahasiswa dengan jam sibuk makan siang dan malam hari." },
-    { "id": 39, "districtId": 7, "namaJalan": "Jl. Utama", "latitude": "3.588016", "longitude": "98.699228", "tingkatKeramaian": 5, "dekatKampus": false, "dekatSekolah": false, "dekatKantor": true, "sewaPerBulan": 4400000, "minSewaBulan": 1, "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama." },
-    { "id": 40, "districtId": 7, "namaJalan": "Jl. Bromo", "latitude": "3.583251", "longitude": "98.703453", "tingkatKeramaian": 4, "dekatKampus": false, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 2100000, "minSewaBulan": 12, "highlight": "Lingkungan residensial padat dengan banyak pelanggan tetap harian." },
-    { "id": 41, "districtId": 7, "namaJalan": "Jl. Ismailiyah", "latitude": "3.583718", "longitude": "98.714138", "tingkatKeramaian": 4, "dekatKampus": true, "dekatSekolah": false, "dekatKantor": true, "sewaPerBulan": 1700000, "minSewaBulan": 6, "highlight": "Berada di jalur pulang kantor, cocok untuk konsep grab-and-go maupun dine-in." },
-    { "id": 42, "districtId": 7, "namaJalan": "Jl. Sukaramai", "latitude": "3.568328", "longitude": "98.708208", "tingkatKeramaian": 4, "dekatKampus": false, "dekatSekolah": false, "dekatKantor": true, "sewaPerBulan": 4100000, "minSewaBulan": 3, "highlight": "Teras cukup lega untuk tambahan 4-6 meja kecil dan spanduk promosi." },
-    { "id": 43, "districtId": 8, "namaJalan": "Jl. Menteng VII", "latitude": "3.570453", "longitude": "98.723661", "tingkatKeramaian": 2, "dekatKampus": false, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 5900000, "minSewaBulan": 3, "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai." },
-    { "id": 44, "districtId": 8, "namaJalan": "Jl. Panglima Denai", "latitude": "3.573081", "longitude": "98.708329", "tingkatKeramaian": 4, "dekatKampus": false, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 4100000, "minSewaBulan": 6, "highlight": "Area mahasiswa dengan jam sibuk makan siang dan malam hari." },
-    { "id": 45, "districtId": 8, "namaJalan": "Jl. Jermal XV", "latitude": "3.580345", "longitude": "98.714478", "tingkatKeramaian": 4, "dekatKampus": true, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 6200000, "minSewaBulan": 3, "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama." },
-    { "id": 46, "districtId": 8, "namaJalan": "Jl. Garuda", "latitude": "3.579112", "longitude": "98.713873", "tingkatKeramaian": 2, "dekatKampus": false, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 4000000, "minSewaBulan": 6, "highlight": "Lingkungan residensial padat dengan banyak pelanggan tetap harian." },
-    { "id": 47, "districtId": 8, "namaJalan": "Jl. Tuba IV", "latitude": "3.575500", "longitude": "98.717262", "tingkatKeramaian": 3, "dekatKampus": false, "dekatSekolah": false, "dekatKantor": false, "sewaPerBulan": 5800000, "minSewaBulan": 3, "highlight": "Berada di jalur pulang kantor, cocok untuk konsep grab-and-go maupun dine-in." },
-    { "id": 48, "districtId": 8, "namaJalan": "Jl. Mandala Raya", "latitude": "3.580152", "longitude": "98.713461", "tingkatKeramaian": 4, "dekatKampus": false, "dekatSekolah": false, "dekatKantor": false, "sewaPerBulan": 2300000, "minSewaBulan": 3, "highlight": "Teras cukup lega untuk tambahan 4-6 meja kecil dan spanduk promosi." },
-    { "id": 49, "districtId": 9, "namaJalan": "Jl. Karya Wisata", "latitude": "3.539548", "longitude": "98.665856", "tingkatKeramaian": 2, "dekatKampus": false, "dekatSekolah": false, "dekatKantor": false, "sewaPerBulan": 3600000, "minSewaBulan": 12, "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai." },
-    { "id": 50, "districtId": 9, "namaJalan": "Jl. Brigjend Katamso", "latitude": "3.530137", "longitude": "98.677434", "tingkatKeramaian": 3, "dekatKampus": false, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 4700000, "minSewaBulan": 1, "highlight": "Area mahasiswa dengan jam sibuk makan siang dan malam hari." },
-    { "id": 51, "districtId": 9, "namaJalan": "Jl. Eka Rasmi", "latitude": "3.541614", "longitude": "98.682971", "tingkatKeramaian": 2, "dekatKampus": true, "dekatSekolah": false, "dekatKantor": false, "sewaPerBulan": 5100000, "minSewaBulan": 12, "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama." },
-    { "id": 52, "districtId": 9, "namaJalan": "Jl. Eka Surya", "latitude": "3.521395", "longitude": "98.668301", "tingkatKeramaian": 2, "dekatKampus": true, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 5300000, "minSewaBulan": 6, "highlight": "Lingkungan residensial padat dengan banyak pelanggan tetap harian." },
-    { "id": 53, "districtId": 9, "namaJalan": "Jl. AH Nasution", "latitude": "3.542991", "longitude": "98.683714", "tingkatKeramaian": 5, "dekatKampus": false, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 6100000, "minSewaBulan": 12, "highlight": "Berada di jalur pulang kantor, cocok untuk konsep grab-and-go maupun dine-in." },
-    { "id": 54, "districtId": 9, "namaJalan": "Jl. Karya Jaya", "latitude": "3.526411", "longitude": "98.668254", "tingkatKeramaian": 4, "dekatKampus": false, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 5900000, "minSewaBulan": 6, "highlight": "Teras cukup lega untuk tambahan 4-6 meja kecil dan spanduk promosi." },
-    { "id": 55, "districtId": 10, "namaJalan": "Jl. Kapten Muslim", "latitude": "3.598478", "longitude": "98.630780", "tingkatKeramaian": 2, "dekatKampus": true, "dekatSekolah": true, "dekatKantor": true, "sewaPerBulan": 2700000, "minSewaBulan": 3, "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai." },
-    { "id": 56, "districtId": 10, "namaJalan": "Jl. Matahari Raya", "latitude": "3.594391", "longitude": "98.632502", "tingkatKeramaian": 5, "dekatKampus": true, "dekatSekolah": false, "dekatKantor": false, "sewaPerBulan": 5000000, "minSewaBulan": 1, "highlight": "Area mahasiswa dengan jam sibuk makan siang dan malam hari." },
-    { "id": 57, "districtId": 10, "namaJalan": "Jl. Asrama", "latitude": "3.613412", "longitude": "98.641094", "tingkatKeramaian": 5, "dekatKampus": true, "dekatSekolah": true, "dekatKantor": false, "sewaPerBulan": 5500000, "minSewaBulan": 12, "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama." },
-    { "id": 58, "districtId": 10, "namaJalan": "Jl. Gaperta", "latitude": "3.605767", "longitude": "98.640351", "tingkatKeramaian": 3, "dekatKampus": true, "dekatSekolah": true, "dekatKantor": true, "sewaPerBulan": 5600000, "minSewaBulan": 6, "highlight": "Lingkungan residensial padat dengan banyak pelanggan tetap harian." },
-    { "id": 59, "districtId": 10, "namaJalan": "Jl. Tengku Amir Hamzah", "latitude": "3.608903", "longitude": "98.641875", "tingkatKeramaian": 3, "dekatKampus": false, "dekatSekolah": false, "dekatKantor": false, "sewaPerBulan": 5400000, "minSewaBulan": 12, "highlight": "Berada di jalur pulang kantor, cocok untuk konsep grab-and-go maupun dine-in." },
-    { "id": 60, "districtId": 10, "namaJalan": "Jl. Karya", "latitude": "3.607055", "longitude": "98.638632", "tingkatKeramaian": 2, "dekatKampus": true, "dekatSekolah": true, "dekatKantor": true, "sewaPerBulan": 5100000, "minSewaBulan": 12, "highlight": "Teras cukup lega untuk tambahan 4-6 meja kecil dan spanduk promosi." }
+    {
+      "id": 1,
+      "districtId": 1,
+      "namaJalan": "Jl. Sisingamangaraja KM 5.5",
+      "latitude": "3.544724",
+      "longitude": "98.719764",
+      "tingkatKeramaian": 4,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 1700000,
+      "minSewaBulan": 1,
+      "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai."
+    },
+    {
+      "id": 2,
+      "districtId": 1,
+      "namaJalan": "Jl. Garu II",
+      "latitude": "3.537080",
+      "longitude": "98.717871",
+      "tingkatKeramaian": 5,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": false,
+      "sewaPerBulan": 2500000,
+      "minSewaBulan": 12,
+      "highlight": "Area ramai dengan jam sibuk makan siang dan malam hari."
+    },
+    {
+      "id": 3,
+      "districtId": 1,
+      "namaJalan": "Jl. Bajak II",
+      "latitude": "3.537070",
+      "longitude": "98.716894",
+      "tingkatKeramaian": 5,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 6200000,
+      "minSewaBulan": 1,
+      "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama."
+    },
+    {
+      "id": 4,
+      "districtId": 2,
+      "namaJalan": "Jl. AR Hakim",
+      "latitude": "3.580618",
+      "longitude": "98.710143",
+      "tingkatKeramaian": 2,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 5900000,
+      "minSewaBulan": 12,
+      "highlight": "Lingkungan residensial dan pekerja padat dengan banyak pelanggan tetap harian."
+    },
+    {
+      "id": 5,
+      "districtId": 2,
+      "namaJalan": "Jl. Utama",
+      "latitude": "3.573689",
+      "longitude": "98.712039",
+      "tingkatKeramaian": 2,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": false,
+      "sewaPerBulan": 5300000,
+      "minSewaBulan": 6,
+      "highlight": "Berada di jalur pulang kerja, cocok untuk konsep grab-and-go maupun dine-in."
+    },
+    {
+      "id": 6,
+      "districtId": 2,
+      "namaJalan": "Jl. Bromo",
+      "latitude": "3.580367",
+      "longitude": "98.708606",
+      "tingkatKeramaian": 4,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 6100000,
+      "minSewaBulan": 12,
+      "highlight": "Teras cukup lega untuk tambahan meja kecil dan spanduk promosi."
+    },
+    {
+      "id": 7,
+      "districtId": 3,
+      "namaJalan": "Jl. Yos Sudarso",
+      "latitude": "3.598229",
+      "longitude": "98.664210",
+      "tingkatKeramaian": 4,
+      "dekatKampus": true,
+      "dekatSekolah": false,
+      "dekatKantor": true,
+      "sewaPerBulan": 1600000,
+      "minSewaBulan": 12,
+      "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai."
+    },
+    {
+      "id": 8,
+      "districtId": 3,
+      "namaJalan": "Jl. Kesawan (Jl. Ahmad Yani)",
+      "latitude": "3.604157",
+      "longitude": "98.674331",
+      "tingkatKeramaian": 4,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": true,
+      "sewaPerBulan": 3200000,
+      "minSewaBulan": 12,
+      "highlight": "Area ramai dengan jam sibuk makan siang dan malam hari."
+    },
+    {
+      "id": 9,
+      "districtId": 3,
+      "namaJalan": "Jl. Putri Hijau",
+      "latitude": "3.604227",
+      "longitude": "98.668425",
+      "tingkatKeramaian": 2,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": true,
+      "sewaPerBulan": 3900000,
+      "minSewaBulan": 6,
+      "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama."
+    },
+    {
+      "id": 10,
+      "districtId": 4,
+      "namaJalan": "Jl. Jamin Ginting",
+      "latitude": "3.568187",
+      "longitude": "98.666654",
+      "tingkatKeramaian": 5,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": false,
+      "sewaPerBulan": 5500000,
+      "minSewaBulan": 6,
+      "highlight": "Lingkungan residensial dan pekerja padat dengan banyak pelanggan tetap harian."
+    },
+    {
+      "id": 11,
+      "districtId": 4,
+      "namaJalan": "Jl. Iskandar Muda",
+      "latitude": "3.562487",
+      "longitude": "98.663171",
+      "tingkatKeramaian": 5,
+      "dekatKampus": true,
+      "dekatSekolah": true,
+      "dekatKantor": true,
+      "sewaPerBulan": 2700000,
+      "minSewaBulan": 1,
+      "highlight": "Berada di jalur pulang kerja, cocok untuk konsep grab-and-go maupun dine-in."
+    },
+    {
+      "id": 12,
+      "districtId": 4,
+      "namaJalan": "Jl. Wahid Hasyim",
+      "latitude": "3.570702",
+      "longitude": "98.654391",
+      "tingkatKeramaian": 2,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": true,
+      "sewaPerBulan": 1900000,
+      "minSewaBulan": 6,
+      "highlight": "Teras cukup lega untuk tambahan meja kecil dan spanduk promosi."
+    },
+    {
+      "id": 13,
+      "districtId": 5,
+      "namaJalan": "Jl. Sumatera",
+      "latitude": "3.770876",
+      "longitude": "98.682215",
+      "tingkatKeramaian": 5,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": true,
+      "sewaPerBulan": 2600000,
+      "minSewaBulan": 6,
+      "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai."
+    },
+    {
+      "id": 14,
+      "districtId": 5,
+      "namaJalan": "Jl. Raya Pelabuhan Belawan",
+      "latitude": "3.769751",
+      "longitude": "98.687897",
+      "tingkatKeramaian": 3,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 6400000,
+      "minSewaBulan": 3,
+      "highlight": "Area ramai dengan jam sibuk makan siang dan malam hari."
+    },
+    {
+      "id": 15,
+      "districtId": 5,
+      "namaJalan": "Jl. KL Yos Sudarso Belawan",
+      "latitude": "3.774416",
+      "longitude": "98.692541",
+      "tingkatKeramaian": 5,
+      "dekatKampus": true,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 2100000,
+      "minSewaBulan": 1,
+      "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama."
+    },
+    {
+      "id": 16,
+      "districtId": 6,
+      "namaJalan": "Jl. Mangaan",
+      "latitude": "3.653509",
+      "longitude": "98.672416",
+      "tingkatKeramaian": 4,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 5300000,
+      "minSewaBulan": 3,
+      "highlight": "Lingkungan residensial dan pekerja padat dengan banyak pelanggan tetap harian."
+    },
+    {
+      "id": 17,
+      "districtId": 6,
+      "namaJalan": "Jl. KL Yos Sudarso Mabar",
+      "latitude": "3.655562",
+      "longitude": "98.673114",
+      "tingkatKeramaian": 5,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 4300000,
+      "minSewaBulan": 12,
+      "highlight": "Berada di jalur pulang kerja, cocok untuk konsep grab-and-go maupun dine-in."
+    },
+    {
+      "id": 18,
+      "districtId": 6,
+      "namaJalan": "Jl. Pulau Batam (KIM)",
+      "latitude": "3.653646",
+      "longitude": "98.675156",
+      "tingkatKeramaian": 3,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": true,
+      "sewaPerBulan": 1900000,
+      "minSewaBulan": 3,
+      "highlight": "Teras cukup lega untuk tambahan meja kecil dan spanduk promosi."
+    },
+    {
+      "id": 19,
+      "districtId": 7,
+      "namaJalan": "Jl. Denai",
+      "latitude": "3.576081",
+      "longitude": "98.721508",
+      "tingkatKeramaian": 2,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 2600000,
+      "minSewaBulan": 3,
+      "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai."
+    },
+    {
+      "id": 20,
+      "districtId": 7,
+      "namaJalan": "Jl. Panglima Denai",
+      "latitude": "3.570906",
+      "longitude": "98.724160",
+      "tingkatKeramaian": 5,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": true,
+      "sewaPerBulan": 3800000,
+      "minSewaBulan": 6,
+      "highlight": "Area ramai dengan jam sibuk makan siang dan malam hari."
+    },
+    {
+      "id": 21,
+      "districtId": 7,
+      "namaJalan": "Jl. Menteng VII",
+      "latitude": "3.571335",
+      "longitude": "98.713445",
+      "tingkatKeramaian": 5,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": true,
+      "sewaPerBulan": 5700000,
+      "minSewaBulan": 3,
+      "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama."
+    },
+    {
+      "id": 22,
+      "districtId": 8,
+      "namaJalan": "Jl. Kapten Muslim",
+      "latitude": "3.602063",
+      "longitude": "98.634433",
+      "tingkatKeramaian": 2,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": false,
+      "sewaPerBulan": 5900000,
+      "minSewaBulan": 3,
+      "highlight": "Lingkungan residensial dan pekerja padat dengan banyak pelanggan tetap harian."
+    },
+    {
+      "id": 23,
+      "districtId": 8,
+      "namaJalan": "Jl. Matahari Raya",
+      "latitude": "3.600551",
+      "longitude": "98.641979",
+      "tingkatKeramaian": 5,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": false,
+      "sewaPerBulan": 4300000,
+      "minSewaBulan": 3,
+      "highlight": "Berada di jalur pulang kerja, cocok untuk konsep grab-and-go maupun dine-in."
+    },
+    {
+      "id": 24,
+      "districtId": 8,
+      "namaJalan": "Jl. Gaperta",
+      "latitude": "3.612229",
+      "longitude": "98.632351",
+      "tingkatKeramaian": 3,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": false,
+      "sewaPerBulan": 4500000,
+      "minSewaBulan": 1,
+      "highlight": "Teras cukup lega untuk tambahan meja kecil dan spanduk promosi."
+    },
+    {
+      "id": 25,
+      "districtId": 9,
+      "namaJalan": "Jl. Karya Wisata",
+      "latitude": "3.534123",
+      "longitude": "98.670808",
+      "tingkatKeramaian": 3,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 6300000,
+      "minSewaBulan": 1,
+      "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai."
+    },
+    {
+      "id": 26,
+      "districtId": 9,
+      "namaJalan": "Jl. Brigjend Katamso",
+      "latitude": "3.536695",
+      "longitude": "98.667863",
+      "tingkatKeramaian": 5,
+      "dekatKampus": true,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 2900000,
+      "minSewaBulan": 3,
+      "highlight": "Area ramai dengan jam sibuk makan siang dan malam hari."
+    },
+    {
+      "id": 27,
+      "districtId": 9,
+      "namaJalan": "Jl. AH Nasution",
+      "latitude": "3.534525",
+      "longitude": "98.668021",
+      "tingkatKeramaian": 4,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 3800000,
+      "minSewaBulan": 3,
+      "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama."
+    },
+    {
+      "id": 28,
+      "districtId": 10,
+      "namaJalan": "Jl. Sisingamangaraja",
+      "latitude": "3.580053",
+      "longitude": "98.679904",
+      "tingkatKeramaian": 5,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": true,
+      "sewaPerBulan": 3700000,
+      "minSewaBulan": 1,
+      "highlight": "Lingkungan residensial dan pekerja padat dengan banyak pelanggan tetap harian."
+    },
+    {
+      "id": 29,
+      "districtId": 10,
+      "namaJalan": "Jl. Sutomo Ujung",
+      "latitude": "3.580838",
+      "longitude": "98.680400",
+      "tingkatKeramaian": 4,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": true,
+      "sewaPerBulan": 4100000,
+      "minSewaBulan": 1,
+      "highlight": "Berada di jalur pulang kerja, cocok untuk konsep grab-and-go maupun dine-in."
+    },
+    {
+      "id": 30,
+      "districtId": 10,
+      "namaJalan": "Jl. Pandu",
+      "latitude": "3.590675",
+      "longitude": "98.683955",
+      "tingkatKeramaian": 3,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": false,
+      "sewaPerBulan": 6500000,
+      "minSewaBulan": 6,
+      "highlight": "Teras cukup lega untuk tambahan meja kecil dan spanduk promosi."
+    },
+    {
+      "id": 31,
+      "districtId": 11,
+      "namaJalan": "Jl. KL Yos Sudarso KM 18",
+      "latitude": "3.728181",
+      "longitude": "98.677102",
+      "tingkatKeramaian": 4,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": true,
+      "sewaPerBulan": 4800000,
+      "minSewaBulan": 12,
+      "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai."
+    },
+    {
+      "id": 32,
+      "districtId": 11,
+      "namaJalan": "Jl. Rawe Raya",
+      "latitude": "3.728455",
+      "longitude": "98.670703",
+      "tingkatKeramaian": 4,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": false,
+      "sewaPerBulan": 3900000,
+      "minSewaBulan": 6,
+      "highlight": "Area ramai dengan jam sibuk makan siang dan malam hari."
+    },
+    {
+      "id": 33,
+      "districtId": 11,
+      "namaJalan": "Jl. Titi Pahlawan",
+      "latitude": "3.726686",
+      "longitude": "98.671302",
+      "tingkatKeramaian": 2,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": true,
+      "sewaPerBulan": 6000000,
+      "minSewaBulan": 1,
+      "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama."
+    },
+    {
+      "id": 34,
+      "districtId": 12,
+      "namaJalan": "Jl. Brigjend Katamso Maimun",
+      "latitude": "3.566694",
+      "longitude": "98.677363",
+      "tingkatKeramaian": 2,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": false,
+      "sewaPerBulan": 2600000,
+      "minSewaBulan": 6,
+      "highlight": "Lingkungan residensial dan pekerja padat dengan banyak pelanggan tetap harian."
+    },
+    {
+      "id": 35,
+      "districtId": 12,
+      "namaJalan": "Jl. Multatuli",
+      "latitude": "3.564561",
+      "longitude": "98.684650",
+      "tingkatKeramaian": 4,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": true,
+      "sewaPerBulan": 5000000,
+      "minSewaBulan": 3,
+      "highlight": "Berada di jalur pulang kerja, cocok untuk konsep grab-and-go maupun dine-in."
+    },
+    {
+      "id": 36,
+      "districtId": 12,
+      "namaJalan": "Jl. Ir. H. Juanda",
+      "latitude": "3.576499",
+      "longitude": "98.678335",
+      "tingkatKeramaian": 2,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": true,
+      "sewaPerBulan": 6000000,
+      "minSewaBulan": 3,
+      "highlight": "Teras cukup lega untuk tambahan meja kecil dan spanduk promosi."
+    },
+    {
+      "id": 37,
+      "districtId": 13,
+      "namaJalan": "Jl. Marelan Raya",
+      "latitude": "3.690352",
+      "longitude": "98.648066",
+      "tingkatKeramaian": 5,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 5000000,
+      "minSewaBulan": 1,
+      "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai."
+    },
+    {
+      "id": 38,
+      "districtId": 13,
+      "namaJalan": "Jl. Abdul Sani Muthalib",
+      "latitude": "3.700133",
+      "longitude": "98.656648",
+      "tingkatKeramaian": 4,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": true,
+      "sewaPerBulan": 4400000,
+      "minSewaBulan": 1,
+      "highlight": "Area ramai dengan jam sibuk makan siang dan malam hari."
+    },
+    {
+      "id": 39,
+      "districtId": 13,
+      "namaJalan": "Jl. Platina Raya",
+      "latitude": "3.696746",
+      "longitude": "98.651685",
+      "tingkatKeramaian": 2,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": false,
+      "sewaPerBulan": 3400000,
+      "minSewaBulan": 12,
+      "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama."
+    },
+    {
+      "id": 40,
+      "districtId": 14,
+      "namaJalan": "Jl. Perjuangan",
+      "latitude": "3.606516",
+      "longitude": "98.691659",
+      "tingkatKeramaian": 3,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": true,
+      "sewaPerBulan": 6200000,
+      "minSewaBulan": 6,
+      "highlight": "Lingkungan residensial dan pekerja padat dengan banyak pelanggan tetap harian."
+    },
+    {
+      "id": 41,
+      "districtId": 14,
+      "namaJalan": "Jl. Prof. HM Yamin",
+      "latitude": "3.602548",
+      "longitude": "98.693221",
+      "tingkatKeramaian": 5,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 6400000,
+      "minSewaBulan": 12,
+      "highlight": "Berada di jalur pulang kerja, cocok untuk konsep grab-and-go maupun dine-in."
+    },
+    {
+      "id": 42,
+      "districtId": 14,
+      "namaJalan": "Jl. Rakyat",
+      "latitude": "3.609501",
+      "longitude": "98.701107",
+      "tingkatKeramaian": 5,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 1800000,
+      "minSewaBulan": 6,
+      "highlight": "Teras cukup lega untuk tambahan meja kecil dan spanduk promosi."
+    },
+    {
+      "id": 43,
+      "districtId": 15,
+      "namaJalan": "Jl. Gatot Subroto",
+      "latitude": "3.582957",
+      "longitude": "98.667242",
+      "tingkatKeramaian": 2,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": true,
+      "sewaPerBulan": 6000000,
+      "minSewaBulan": 1,
+      "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai."
+    },
+    {
+      "id": 44,
+      "districtId": 15,
+      "namaJalan": "Jl. S. Parman",
+      "latitude": "3.596039",
+      "longitude": "98.661499",
+      "tingkatKeramaian": 3,
+      "dekatKampus": true,
+      "dekatSekolah": true,
+      "dekatKantor": true,
+      "sewaPerBulan": 5800000,
+      "minSewaBulan": 6,
+      "highlight": "Area ramai dengan jam sibuk makan siang dan malam hari."
+    },
+    {
+      "id": 45,
+      "districtId": 15,
+      "namaJalan": "Jl. Sekip",
+      "latitude": "3.585717",
+      "longitude": "98.667207",
+      "tingkatKeramaian": 3,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": true,
+      "sewaPerBulan": 2900000,
+      "minSewaBulan": 3,
+      "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama."
+    },
+    {
+      "id": 46,
+      "districtId": 16,
+      "namaJalan": "Jl. Imam Bonjol",
+      "latitude": "3.572864",
+      "longitude": "98.669819",
+      "tingkatKeramaian": 2,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 5500000,
+      "minSewaBulan": 3,
+      "highlight": "Lingkungan residensial dan pekerja padat dengan banyak pelanggan tetap harian."
+    },
+    {
+      "id": 47,
+      "districtId": 16,
+      "namaJalan": "Jl. Diponegoro",
+      "latitude": "3.568852",
+      "longitude": "98.667272",
+      "tingkatKeramaian": 4,
+      "dekatKampus": true,
+      "dekatSekolah": true,
+      "dekatKantor": true,
+      "sewaPerBulan": 6000000,
+      "minSewaBulan": 1,
+      "highlight": "Berada di jalur pulang kerja, cocok untuk konsep grab-and-go maupun dine-in."
+    },
+    {
+      "id": 48,
+      "districtId": 16,
+      "namaJalan": "Jl. Wolter Mongonsidi",
+      "latitude": "3.570771",
+      "longitude": "98.667818",
+      "tingkatKeramaian": 4,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": true,
+      "sewaPerBulan": 3300000,
+      "minSewaBulan": 1,
+      "highlight": "Teras cukup lega untuk tambahan meja kecil dan spanduk promosi."
+    },
+    {
+      "id": 49,
+      "districtId": 17,
+      "namaJalan": "Jl. Dr. Mansyur",
+      "latitude": "3.561381",
+      "longitude": "98.640733",
+      "tingkatKeramaian": 2,
+      "dekatKampus": true,
+      "dekatSekolah": true,
+      "dekatKantor": true,
+      "sewaPerBulan": 4700000,
+      "minSewaBulan": 12,
+      "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai."
+    },
+    {
+      "id": 50,
+      "districtId": 17,
+      "namaJalan": "Jl. Setia Budi",
+      "latitude": "3.560172",
+      "longitude": "98.634915",
+      "tingkatKeramaian": 3,
+      "dekatKampus": true,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 4500000,
+      "minSewaBulan": 1,
+      "highlight": "Area ramai dengan jam sibuk makan siang dan malam hari."
+    },
+    {
+      "id": 51,
+      "districtId": 17,
+      "namaJalan": "Jl. Ngumban Surbakti",
+      "latitude": "3.546725",
+      "longitude": "98.648587",
+      "tingkatKeramaian": 5,
+      "dekatKampus": true,
+      "dekatSekolah": false,
+      "dekatKantor": true,
+      "sewaPerBulan": 4100000,
+      "minSewaBulan": 12,
+      "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama."
+    },
+    {
+      "id": 52,
+      "districtId": 18,
+      "namaJalan": "Jl. Ring Road Gagak Hitam",
+      "latitude": "3.575210",
+      "longitude": "98.620157",
+      "tingkatKeramaian": 5,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 4900000,
+      "minSewaBulan": 6,
+      "highlight": "Lingkungan residensial dan pekerja padat dengan banyak pelanggan tetap harian."
+    },
+    {
+      "id": 53,
+      "districtId": 18,
+      "namaJalan": "Jl. TB Simatupang",
+      "latitude": "3.579251",
+      "longitude": "98.620452",
+      "tingkatKeramaian": 5,
+      "dekatKampus": true,
+      "dekatSekolah": false,
+      "dekatKantor": false,
+      "sewaPerBulan": 3300000,
+      "minSewaBulan": 3,
+      "highlight": "Berada di jalur pulang kerja, cocok untuk konsep grab-and-go maupun dine-in."
+    },
+    {
+      "id": 54,
+      "districtId": 18,
+      "namaJalan": "Jl. Sunggal",
+      "latitude": "3.574011",
+      "longitude": "98.620114",
+      "tingkatKeramaian": 2,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": true,
+      "sewaPerBulan": 4200000,
+      "minSewaBulan": 6,
+      "highlight": "Teras cukup lega untuk tambahan meja kecil dan spanduk promosi."
+    },
+    {
+      "id": 55,
+      "districtId": 19,
+      "namaJalan": "Jl. Willem Iskandar",
+      "latitude": "3.601169",
+      "longitude": "98.724096",
+      "tingkatKeramaian": 2,
+      "dekatKampus": true,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 3700000,
+      "minSewaBulan": 1,
+      "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai."
+    },
+    {
+      "id": 56,
+      "districtId": 19,
+      "namaJalan": "Jl. Letda Sujono",
+      "latitude": "3.606216",
+      "longitude": "98.713807",
+      "tingkatKeramaian": 5,
+      "dekatKampus": true,
+      "dekatSekolah": false,
+      "dekatKantor": false,
+      "sewaPerBulan": 4300000,
+      "minSewaBulan": 3,
+      "highlight": "Area ramai dengan jam sibuk makan siang dan malam hari."
+    },
+    {
+      "id": 57,
+      "districtId": 19,
+      "namaJalan": "Jl. Tuasan",
+      "latitude": "3.604211",
+      "longitude": "98.718912",
+      "tingkatKeramaian": 2,
+      "dekatKampus": true,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 4900000,
+      "minSewaBulan": 6,
+      "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama."
+    },
+    {
+      "id": 58,
+      "districtId": 20,
+      "namaJalan": "Jl. Perintis Kemerdekaan",
+      "latitude": "3.600890",
+      "longitude": "98.684763",
+      "tingkatKeramaian": 5,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": true,
+      "sewaPerBulan": 5500000,
+      "minSewaBulan": 3,
+      "highlight": "Lingkungan residensial dan pekerja padat dengan banyak pelanggan tetap harian."
+    },
+    {
+      "id": 59,
+      "districtId": 20,
+      "namaJalan": "Jl. Jawa",
+      "latitude": "3.608980",
+      "longitude": "98.686071",
+      "tingkatKeramaian": 4,
+      "dekatKampus": true,
+      "dekatSekolah": true,
+      "dekatKantor": true,
+      "sewaPerBulan": 4200000,
+      "minSewaBulan": 6,
+      "highlight": "Berada di jalur pulang kerja, cocok untuk konsep grab-and-go maupun dine-in."
+    },
+    {
+      "id": 60,
+      "districtId": 20,
+      "namaJalan": "Jl. Gunung Krakatau",
+      "latitude": "3.608765",
+      "longitude": "98.681411",
+      "tingkatKeramaian": 3,
+      "dekatKampus": false,
+      "dekatSekolah": false,
+      "dekatKantor": true,
+      "sewaPerBulan": 6000000,
+      "minSewaBulan": 3,
+      "highlight": "Teras cukup lega untuk tambahan meja kecil dan spanduk promosi."
+    },
+    {
+      "id": 61,
+      "districtId": 21,
+      "namaJalan": "Jl. Jamin Ginting Tuntungan",
+      "latitude": "3.520289",
+      "longitude": "98.612502",
+      "tingkatKeramaian": 3,
+      "dekatKampus": true,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 4100000,
+      "minSewaBulan": 3,
+      "highlight": "Dekat persimpangan utama, parkir motor luas, trafik sore hingga malam ramai."
+    },
+    {
+      "id": 62,
+      "districtId": 21,
+      "namaJalan": "Jl. Bunga Pancur",
+      "latitude": "3.506929",
+      "longitude": "98.613534",
+      "tingkatKeramaian": 5,
+      "dekatKampus": true,
+      "dekatSekolah": false,
+      "dekatKantor": false,
+      "sewaPerBulan": 1900000,
+      "minSewaBulan": 12,
+      "highlight": "Area ramai dengan jam sibuk makan siang dan malam hari."
+    },
+    {
+      "id": 63,
+      "districtId": 21,
+      "namaJalan": "Jl. Flamboyan Raya",
+      "latitude": "3.515726",
+      "longitude": "98.614660",
+      "tingkatKeramaian": 4,
+      "dekatKampus": false,
+      "dekatSekolah": true,
+      "dekatKantor": false,
+      "sewaPerBulan": 4200000,
+      "minSewaBulan": 6,
+      "highlight": "Akses mudah bagi driver ojek online, visibilitas ruko jelas dari jalan utama."
+    }
   ],
   "businesses": [
-    { "id": 1, "locationId": 1, "categoryId": 6, "nama": "Kedai Dimsum Lumer Express" },
-    { "id": 2, "locationId": 1, "categoryId": 4, "nama": "Terang Bulan Spesial Express" },
-    { "id": 3, "locationId": 1, "categoryId": 8, "nama": "Es Teh Jumbo Express" },
-    { "id": 4, "locationId": 2, "categoryId": 2, "nama": "Bakso Mercon Asli" },
-    { "id": 5, "locationId": 2, "categoryId": 8, "nama": "Teh Tarik Aceh Express" },
-    { "id": 6, "locationId": 2, "categoryId": 1, "nama": "Geprek Bensu KW" },
-    { "id": 7, "locationId": 3, "categoryId": 1, "nama": "Geprek Bensu KW" },
-    { "id": 8, "locationId": 3, "categoryId": 10, "nama": "Kedai Jus Segar Cabang" },
-    { "id": 9, "locationId": 3, "categoryId": 4, "nama": "Martabak Bangka Jaya Cabang" },
-    { "id": 10, "locationId": 4, "categoryId": 8, "nama": "Es Teh Jumbo Express" },
-    { "id": 11, "locationId": 4, "categoryId": 2, "nama": "Mie Ayam Barokah Cabang" },
-    { "id": 12, "locationId": 4, "categoryId": 4, "nama": "Martabak Pecenongan Asli" },
-    { "id": 13, "locationId": 5, "categoryId": 2, "nama": "Bakso Mas Joko Asli" },
-    { "id": 14, "locationId": 5, "categoryId": 3, "nama": "Warkop Agam Express" },
-    { "id": 15, "locationId": 5, "categoryId": 5, "nama": "Nasi Goreng Kampus Plus" },
-    { "id": 16, "locationId": 6, "categoryId": 7, "nama": "Kopi Tepi Jalan Cabang" },
-    { "id": 17, "locationId": 6, "categoryId": 4, "nama": "Martabak Bangka Jaya Express" },
-    { "id": 18, "locationId": 6, "categoryId": 2, "nama": "Bakso Mercon Asli" },
-    { "id": 19, "locationId": 7, "categoryId": 2, "nama": "Bakso Mercon Plus" },
-    { "id": 20, "locationId": 7, "categoryId": 1, "nama": "Geprek Sultan Express" },
-    { "id": 21, "locationId": 7, "categoryId": 6, "nama": "Dimsum 88 Asli" },
-    { "id": 22, "locationId": 8, "categoryId": 6, "nama": "Kedai Dimsum Lumer" },
-    { "id": 23, "locationId": 8, "categoryId": 1, "nama": "Ayam Geprek Juara Express" },
-    { "id": 24, "locationId": 8, "categoryId": 7, "nama": "Kopi Tepi Jalan Plus" },
-    { "id": 25, "locationId": 9, "categoryId": 3, "nama": "Kedai Mie 24 Asli" },
-    { "id": 26, "locationId": 9, "categoryId": 7, "nama": "Kopi Tepi Jalan Express" },
-    { "id": 27, "locationId": 9, "categoryId": 10, "nama": "Kedai Jus Segar Asli" },
-    { "id": 28, "locationId": 10, "categoryId": 8, "nama": "Teh Solo Segar Asli" },
-    { "id": 29, "locationId": 10, "categoryId": 10, "nama": "Smoothie Bar Express" },
-    { "id": 30, "locationId": 10, "categoryId": 7, "nama": "Kopi Janji Manis" },
-    { "id": 31, "locationId": 11, "categoryId": 5, "nama": "Seafood Pak Kumis Asli" },
-    { "id": 32, "locationId": 11, "categoryId": 8, "nama": "Teh Solo Segar Plus" },
-    { "id": 33, "locationId": 11, "categoryId": 4, "nama": "Terang Bulan Spesial" },
-    { "id": 34, "locationId": 12, "categoryId": 8, "nama": "Es Teh Jumbo Cabang" },
-    { "id": 35, "locationId": 12, "categoryId": 6, "nama": "Kedai Dimsum Lumer Express" },
-    { "id": 36, "locationId": 12, "categoryId": 3, "nama": "Warkop Sahabat Express" },
-    { "id": 37, "locationId": 13, "categoryId": 10, "nama": "Kedai Jus Segar Cabang" },
-    { "id": 38, "locationId": 13, "categoryId": 5, "nama": "Nasgor Mawut Cabang" },
-    { "id": 39, "locationId": 13, "categoryId": 1, "nama": "Geprek Sultan Plus" },
-    { "id": 40, "locationId": 14, "categoryId": 8, "nama": "Teh Solo Segar Plus" },
-    { "id": 41, "locationId": 14, "categoryId": 9, "nama": "Boba Brown Sugar Plus" },
-    { "id": 42, "locationId": 14, "categoryId": 4, "nama": "Terang Bulan Spesial" },
-    { "id": 43, "locationId": 15, "categoryId": 2, "nama": "Mie Ayam Barokah Cabang" },
-    { "id": 44, "locationId": 15, "categoryId": 5, "nama": "Seafood Pak Kumis Asli" },
-    { "id": 45, "locationId": 15, "categoryId": 4, "nama": "Terang Bulan Spesial Plus" },
-    { "id": 46, "locationId": 16, "categoryId": 9, "nama": "Milk Tea Corner Asli" },
-    { "id": 47, "locationId": 16, "categoryId": 10, "nama": "Smoothie Bar Express" },
-    { "id": 48, "locationId": 16, "categoryId": 6, "nama": "Jajanan Kekinian Plus" },
-    { "id": 49, "locationId": 17, "categoryId": 5, "nama": "Nasgor Mawut" },
-    { "id": 50, "locationId": 17, "categoryId": 10, "nama": "Kedai Jus Segar Cabang" },
-    { "id": 51, "locationId": 17, "categoryId": 9, "nama": "Milk Tea Corner" },
-    { "id": 52, "locationId": 18, "categoryId": 9, "nama": "Boba Time Plus" },
-    { "id": 53, "locationId": 18, "categoryId": 3, "nama": "Warkop Sahabat Asli" },
-    { "id": 54, "locationId": 18, "categoryId": 4, "nama": "Martabak Pecenongan Asli" },
-    { "id": 55, "locationId": 19, "categoryId": 5, "nama": "Seafood Pak Kumis Cabang" },
-    { "id": 56, "locationId": 19, "categoryId": 2, "nama": "Mie Ayam Barokah Cabang" },
-    { "id": 57, "locationId": 19, "categoryId": 4, "nama": "Terang Bulan Spesial" },
-    { "id": 58, "locationId": 20, "categoryId": 9, "nama": "Boba Time" },
-    { "id": 59, "locationId": 20, "categoryId": 3, "nama": "Kedai Mie 24 Express" },
-    { "id": 60, "locationId": 20, "categoryId": 5, "nama": "Nasi Goreng Kampus Cabang" },
-    { "id": 61, "locationId": 21, "categoryId": 8, "nama": "Teh Solo Segar Express" },
-    { "id": 62, "locationId": 21, "categoryId": 2, "nama": "Mie Ayam Barokah Plus" },
-    { "id": 63, "locationId": 21, "categoryId": 1, "nama": "Ayam Geprek Juara Express" },
-    { "id": 64, "locationId": 22, "categoryId": 3, "nama": "Warkop Sahabat" },
-    { "id": 65, "locationId": 22, "categoryId": 1, "nama": "Geprek Bensu KW Plus" },
-    { "id": 66, "locationId": 22, "categoryId": 5, "nama": "Seafood Pak Kumis" },
-    { "id": 67, "locationId": 23, "categoryId": 10, "nama": "Jus Sehat 99 Asli" },
-    { "id": 68, "locationId": 23, "categoryId": 1, "nama": "Ayam Geprek Juara" },
-    { "id": 69, "locationId": 23, "categoryId": 3, "nama": "Warkop Agam" },
-    { "id": 70, "locationId": 24, "categoryId": 9, "nama": "Boba Brown Sugar Plus" },
-    { "id": 71, "locationId": 24, "categoryId": 7, "nama": "Es Kopi Medan Plus" },
-    { "id": 72, "locationId": 24, "categoryId": 4, "nama": "Terang Bulan Spesial Asli" },
-    { "id": 73, "locationId": 25, "categoryId": 7, "nama": "Kopi Tepi Jalan" },
-    { "id": 74, "locationId": 25, "categoryId": 5, "nama": "Nasgor Mawut Cabang" },
-    { "id": 75, "locationId": 25, "categoryId": 1, "nama": "Ayam Geprek Juara" },
-    { "id": 76, "locationId": 26, "categoryId": 3, "nama": "Kedai Mie 24" },
-    { "id": 77, "locationId": 26, "categoryId": 4, "nama": "Martabak Bangka Jaya" },
-    { "id": 78, "locationId": 26, "categoryId": 10, "nama": "Smoothie Bar Plus" },
-    { "id": 79, "locationId": 27, "categoryId": 10, "nama": "Jus Sehat 99 Cabang" },
-    { "id": 80, "locationId": 27, "categoryId": 8, "nama": "Es Teh Jumbo Express" },
-    { "id": 81, "locationId": 27, "categoryId": 5, "nama": "Nasi Goreng Kampus Plus" },
-    { "id": 82, "locationId": 28, "categoryId": 2, "nama": "Bakso Mercon Asli" },
-    { "id": 83, "locationId": 28, "categoryId": 4, "nama": "Martabak Pecenongan Cabang" },
-    { "id": 84, "locationId": 28, "categoryId": 5, "nama": "Seafood Pak Kumis" },
-    { "id": 85, "locationId": 29, "categoryId": 9, "nama": "Milk Tea Corner Cabang" },
-    { "id": 86, "locationId": 29, "categoryId": 4, "nama": "Martabak Bangka Jaya" },
-    { "id": 87, "locationId": 29, "categoryId": 3, "nama": "Warkop Agam Express" },
-    { "id": 88, "locationId": 30, "categoryId": 10, "nama": "Jus Sehat 99 Plus" },
-    { "id": 89, "locationId": 30, "categoryId": 5, "nama": "Nasi Goreng Kampus Express" },
-    { "id": 90, "locationId": 30, "categoryId": 8, "nama": "Teh Solo Segar Plus" },
-    { "id": 91, "locationId": 31, "categoryId": 5, "nama": "Seafood Pak Kumis" },
-    { "id": 92, "locationId": 31, "categoryId": 9, "nama": "Boba Brown Sugar" },
-    { "id": 93, "locationId": 31, "categoryId": 8, "nama": "Es Teh Jumbo Express" },
-    { "id": 94, "locationId": 32, "categoryId": 10, "nama": "Jus Sehat 99 Cabang" },
-    { "id": 95, "locationId": 32, "categoryId": 5, "nama": "Nasi Goreng Kampus Asli" },
-    { "id": 96, "locationId": 32, "categoryId": 1, "nama": "Geprek Sultan" },
-    { "id": 97, "locationId": 33, "categoryId": 5, "nama": "Seafood Pak Kumis Asli" },
-    { "id": 98, "locationId": 33, "categoryId": 1, "nama": "Geprek Sultan Plus" },
-    { "id": 99, "locationId": 33, "categoryId": 3, "nama": "Warkop Sahabat Cabang" },
-    { "id": 100, "locationId": 34, "categoryId": 10, "nama": "Jus Sehat 99 Plus" },
-    { "id": 101, "locationId": 34, "categoryId": 7, "nama": "Es Kopi Medan Plus" },
-    { "id": 102, "locationId": 34, "categoryId": 8, "nama": "Es Teh Jumbo Express" },
-    { "id": 103, "locationId": 35, "categoryId": 2, "nama": "Mie Ayam Barokah Plus" },
-    { "id": 104, "locationId": 35, "categoryId": 3, "nama": "Warkop Sahabat Plus" },
-    { "id": 105, "locationId": 35, "categoryId": 6, "nama": "Jajanan Kekinian" },
-    { "id": 106, "locationId": 36, "categoryId": 8, "nama": "Es Teh Jumbo Express" },
-    { "id": 107, "locationId": 36, "categoryId": 2, "nama": "Bakso Mas Joko Plus" },
-    { "id": 108, "locationId": 36, "categoryId": 6, "nama": "Jajanan Kekinian" },
-    { "id": 109, "locationId": 37, "categoryId": 9, "nama": "Boba Time Cabang" },
-    { "id": 110, "locationId": 37, "categoryId": 8, "nama": "Teh Solo Segar Express" },
-    { "id": 111, "locationId": 37, "categoryId": 7, "nama": "Kopi Tepi Jalan Plus" },
-    { "id": 112, "locationId": 38, "categoryId": 8, "nama": "Es Teh Jumbo Asli" },
-    { "id": 113, "locationId": 38, "categoryId": 1, "nama": "Geprek Bensu KW Express" },
-    { "id": 114, "locationId": 38, "categoryId": 4, "nama": "Terang Bulan Spesial Plus" },
-    { "id": 115, "locationId": 39, "categoryId": 2, "nama": "Bakso Mercon Cabang" },
-    { "id": 116, "locationId": 39, "categoryId": 1, "nama": "Ayam Geprek Juara Asli" },
-    { "id": 117, "locationId": 39, "categoryId": 4, "nama": "Martabak Bangka Jaya Asli" },
-    { "id": 118, "locationId": 40, "categoryId": 7, "nama": "Kopi Janji Manis Plus" },
-    { "id": 119, "locationId": 40, "categoryId": 2, "nama": "Bakso Mas Joko Cabang" },
-    { "id": 120, "locationId": 40, "categoryId": 4, "nama": "Terang Bulan Spesial Express" },
-    { "id": 121, "locationId": 41, "categoryId": 9, "nama": "Milk Tea Corner Plus" },
-    { "id": 122, "locationId": 41, "categoryId": 5, "nama": "Nasgor Mawut Plus" },
-    { "id": 123, "locationId": 41, "categoryId": 7, "nama": "Kopi Tepi Jalan Cabang" },
-    { "id": 124, "locationId": 42, "categoryId": 7, "nama": "Kopi Janji Manis Express" },
-    { "id": 125, "locationId": 42, "categoryId": 4, "nama": "Terang Bulan Spesial Express" },
-    { "id": 126, "locationId": 42, "categoryId": 3, "nama": "Kedai Mie 24 Express" },
-    { "id": 127, "locationId": 43, "categoryId": 1, "nama": "Geprek Sultan Asli" },
-    { "id": 128, "locationId": 43, "categoryId": 5, "nama": "Nasi Goreng Kampus Plus" },
-    { "id": 129, "locationId": 43, "categoryId": 9, "nama": "Boba Time Plus" },
-    { "id": 130, "locationId": 44, "categoryId": 9, "nama": "Milk Tea Corner Asli" },
-    { "id": 131, "locationId": 44, "categoryId": 8, "nama": "Teh Solo Segar Plus" },
-    { "id": 132, "locationId": 44, "categoryId": 6, "nama": "Kedai Dimsum Lumer Express" },
-    { "id": 133, "locationId": 45, "categoryId": 4, "nama": "Martabak Bangka Jaya Plus" },
-    { "id": 134, "locationId": 45, "categoryId": 10, "nama": "Jus Sehat 99 Express" },
-    { "id": 135, "locationId": 45, "categoryId": 7, "nama": "Kopi Tepi Jalan Plus" },
-    { "id": 136, "locationId": 46, "categoryId": 7, "nama": "Es Kopi Medan" },
-    { "id": 137, "locationId": 46, "categoryId": 10, "nama": "Jus Sehat 99 Asli" },
-    { "id": 138, "locationId": 46, "categoryId": 3, "nama": "Kedai Mie 24 Express" },
-    { "id": 139, "locationId": 47, "categoryId": 2, "nama": "Bakso Mercon Plus" },
-    { "id": 140, "locationId": 47, "categoryId": 8, "nama": "Teh Tarik Aceh Cabang" },
-    { "id": 141, "locationId": 47, "categoryId": 10, "nama": "Smoothie Bar Cabang" },
-    { "id": 142, "locationId": 48, "categoryId": 2, "nama": "Mie Ayam Barokah Asli" },
-    { "id": 143, "locationId": 48, "categoryId": 8, "nama": "Teh Solo Segar Plus" },
-    { "id": 144, "locationId": 48, "categoryId": 5, "nama": "Nasi Goreng Kampus" },
-    { "id": 145, "locationId": 49, "categoryId": 6, "nama": "Kedai Dimsum Lumer Plus" },
-    { "id": 146, "locationId": 49, "categoryId": 9, "nama": "Boba Brown Sugar" },
-    { "id": 147, "locationId": 49, "categoryId": 7, "nama": "Kopi Tepi Jalan" },
-    { "id": 148, "locationId": 50, "categoryId": 4, "nama": "Martabak Pecenongan" },
-    { "id": 149, "locationId": 50, "categoryId": 5, "nama": "Seafood Pak Kumis" },
-    { "id": 150, "locationId": 50, "categoryId": 10, "nama": "Kedai Jus Segar" },
-    { "id": 151, "locationId": 51, "categoryId": 8, "nama": "Teh Tarik Aceh" },
-    { "id": 152, "locationId": 51, "categoryId": 3, "nama": "Warkop Sahabat" },
-    { "id": 153, "locationId": 51, "categoryId": 5, "nama": "Seafood Pak Kumis Express" },
-    { "id": 154, "locationId": 52, "categoryId": 6, "nama": "Dimsum 88 Asli" },
-    { "id": 155, "locationId": 52, "categoryId": 7, "nama": "Es Kopi Medan Asli" },
-    { "id": 156, "locationId": 52, "categoryId": 3, "nama": "Kedai Mie 24 Cabang" },
-    { "id": 157, "locationId": 53, "categoryId": 3, "nama": "Kedai Mie 24 Plus" },
-    { "id": 158, "locationId": 53, "categoryId": 10, "nama": "Kedai Jus Segar Cabang" },
-    { "id": 159, "locationId": 53, "categoryId": 2, "nama": "Mie Ayam Barokah Asli" },
-    { "id": 160, "locationId": 54, "categoryId": 3, "nama": "Kedai Mie 24 Express" },
-    { "id": 161, "locationId": 54, "categoryId": 4, "nama": "Terang Bulan Spesial Express" },
-    { "id": 162, "locationId": 54, "categoryId": 8, "nama": "Teh Solo Segar" },
-    { "id": 163, "locationId": 55, "categoryId": 8, "nama": "Teh Tarik Aceh Plus" },
-    { "id": 164, "locationId": 55, "categoryId": 5, "nama": "Seafood Pak Kumis Asli" },
-    { "id": 165, "locationId": 55, "categoryId": 3, "nama": "Warkop Sahabat Plus" },
-    { "id": 166, "locationId": 56, "categoryId": 5, "nama": "Nasgor Mawut Plus" },
-    { "id": 167, "locationId": 56, "categoryId": 8, "nama": "Es Teh Jumbo" },
-    { "id": 168, "locationId": 56, "categoryId": 10, "nama": "Jus Sehat 99 Plus" },
-    { "id": 169, "locationId": 57, "categoryId": 10, "nama": "Kedai Jus Segar Express" },
-    { "id": 170, "locationId": 57, "categoryId": 6, "nama": "Dimsum 88 Plus" },
-    { "id": 171, "locationId": 57, "categoryId": 5, "nama": "Seafood Pak Kumis" },
-    { "id": 172, "locationId": 58, "categoryId": 10, "nama": "Smoothie Bar Cabang" },
-    { "id": 173, "locationId": 58, "categoryId": 1, "nama": "Geprek Sultan Express" },
-    { "id": 174, "locationId": 58, "categoryId": 8, "nama": "Teh Tarik Aceh Cabang" },
-    { "id": 175, "locationId": 59, "categoryId": 10, "nama": "Kedai Jus Segar" },
-    { "id": 176, "locationId": 59, "categoryId": 5, "nama": "Nasi Goreng Kampus" },
-    { "id": 177, "locationId": 59, "categoryId": 3, "nama": "Warkop Sahabat Plus" },
-    { "id": 178, "locationId": 60, "categoryId": 1, "nama": "Geprek Bensu KW Express" },
-    { "id": 179, "locationId": 60, "categoryId": 6, "nama": "Kedai Dimsum Lumer Plus" },
-    { "id": 180, "locationId": 60, "categoryId": 3, "nama": "Warkop Agam Cabang" }
+    {
+      "id": 1,
+      "locationId": 1,
+      "categoryId": 1,
+      "nama": "Geprek Bensu KW Plus"
+    },
+    {
+      "id": 2,
+      "locationId": 1,
+      "categoryId": 8,
+      "nama": "Es Teh Jumbo Express"
+    },
+    {
+      "id": 3,
+      "locationId": 1,
+      "categoryId": 3,
+      "nama": "Warkop Sahabat Cabang"
+    },
+    {
+      "id": 4,
+      "locationId": 2,
+      "categoryId": 6,
+      "nama": "Kedai Dimsum Lumer Cabang"
+    },
+    {
+      "id": 5,
+      "locationId": 2,
+      "categoryId": 5,
+      "nama": "Nasi Goreng Kampus"
+    },
+    {
+      "id": 6,
+      "locationId": 2,
+      "categoryId": 7,
+      "nama": "Es Kopi Medan"
+    },
+    {
+      "id": 7,
+      "locationId": 3,
+      "categoryId": 9,
+      "nama": "Milk Tea Corner Asli"
+    },
+    {
+      "id": 8,
+      "locationId": 3,
+      "categoryId": 10,
+      "nama": "Jus Sehat 99 Asli"
+    },
+    {
+      "id": 9,
+      "locationId": 3,
+      "categoryId": 5,
+      "nama": "Nasi Goreng Kampus Asli"
+    },
+    {
+      "id": 10,
+      "locationId": 4,
+      "categoryId": 6,
+      "nama": "Jajanan Kekinian Express"
+    },
+    {
+      "id": 11,
+      "locationId": 4,
+      "categoryId": 8,
+      "nama": "Es Teh Jumbo Cabang"
+    },
+    {
+      "id": 12,
+      "locationId": 4,
+      "categoryId": 10,
+      "nama": "Jus Sehat 99 Asli"
+    },
+    {
+      "id": 13,
+      "locationId": 5,
+      "categoryId": 3,
+      "nama": "Kedai Mie 24"
+    },
+    {
+      "id": 14,
+      "locationId": 5,
+      "categoryId": 5,
+      "nama": "Nasi Goreng Kampus Cabang"
+    },
+    {
+      "id": 15,
+      "locationId": 5,
+      "categoryId": 7,
+      "nama": "Kopi Janji Manis Plus"
+    },
+    {
+      "id": 16,
+      "locationId": 6,
+      "categoryId": 4,
+      "nama": "Martabak Pecenongan Asli"
+    },
+    {
+      "id": 17,
+      "locationId": 6,
+      "categoryId": 10,
+      "nama": "Jus Sehat 99 Asli"
+    },
+    {
+      "id": 18,
+      "locationId": 6,
+      "categoryId": 7,
+      "nama": "Kopi Janji Manis Express"
+    },
+    {
+      "id": 19,
+      "locationId": 7,
+      "categoryId": 8,
+      "nama": "Es Teh Jumbo Plus"
+    },
+    {
+      "id": 20,
+      "locationId": 7,
+      "categoryId": 3,
+      "nama": "Kedai Mie 24 Asli"
+    },
+    {
+      "id": 21,
+      "locationId": 7,
+      "categoryId": 6,
+      "nama": "Jajanan Kekinian Asli"
+    },
+    {
+      "id": 22,
+      "locationId": 8,
+      "categoryId": 4,
+      "nama": "Martabak Pecenongan Cabang"
+    },
+    {
+      "id": 23,
+      "locationId": 8,
+      "categoryId": 3,
+      "nama": "Warkop Agam Asli"
+    },
+    {
+      "id": 24,
+      "locationId": 8,
+      "categoryId": 9,
+      "nama": "Boba Time"
+    },
+    {
+      "id": 25,
+      "locationId": 9,
+      "categoryId": 5,
+      "nama": "Nasgor Mawut Express"
+    },
+    {
+      "id": 26,
+      "locationId": 9,
+      "categoryId": 10,
+      "nama": "Kedai Jus Segar Express"
+    },
+    {
+      "id": 27,
+      "locationId": 9,
+      "categoryId": 3,
+      "nama": "Warkop Agam Plus"
+    },
+    {
+      "id": 28,
+      "locationId": 10,
+      "categoryId": 3,
+      "nama": "Warkop Agam Cabang"
+    },
+    {
+      "id": 29,
+      "locationId": 10,
+      "categoryId": 10,
+      "nama": "Smoothie Bar Asli"
+    },
+    {
+      "id": 30,
+      "locationId": 10,
+      "categoryId": 1,
+      "nama": "Ayam Geprek Juara Asli"
+    },
+    {
+      "id": 31,
+      "locationId": 11,
+      "categoryId": 1,
+      "nama": "Geprek Sultan Express"
+    },
+    {
+      "id": 32,
+      "locationId": 11,
+      "categoryId": 5,
+      "nama": "Nasi Goreng Kampus"
+    },
+    {
+      "id": 33,
+      "locationId": 11,
+      "categoryId": 4,
+      "nama": "Terang Bulan Spesial Plus"
+    },
+    {
+      "id": 34,
+      "locationId": 12,
+      "categoryId": 3,
+      "nama": "Kedai Mie 24 Asli"
+    },
+    {
+      "id": 35,
+      "locationId": 12,
+      "categoryId": 6,
+      "nama": "Dimsum 88 Plus"
+    },
+    {
+      "id": 36,
+      "locationId": 12,
+      "categoryId": 10,
+      "nama": "Jus Sehat 99"
+    },
+    {
+      "id": 37,
+      "locationId": 13,
+      "categoryId": 2,
+      "nama": "Mie Ayam Barokah"
+    },
+    {
+      "id": 38,
+      "locationId": 13,
+      "categoryId": 6,
+      "nama": "Dimsum 88 Asli"
+    },
+    {
+      "id": 39,
+      "locationId": 13,
+      "categoryId": 5,
+      "nama": "Nasgor Mawut"
+    },
+    {
+      "id": 40,
+      "locationId": 14,
+      "categoryId": 7,
+      "nama": "Kopi Janji Manis Cabang"
+    },
+    {
+      "id": 41,
+      "locationId": 14,
+      "categoryId": 10,
+      "nama": "Jus Sehat 99 Plus"
+    },
+    {
+      "id": 42,
+      "locationId": 14,
+      "categoryId": 4,
+      "nama": "Martabak Bangka Jaya Express"
+    },
+    {
+      "id": 43,
+      "locationId": 15,
+      "categoryId": 3,
+      "nama": "Kedai Mie 24 Plus"
+    },
+    {
+      "id": 44,
+      "locationId": 15,
+      "categoryId": 9,
+      "nama": "Milk Tea Corner Express"
+    },
+    {
+      "id": 45,
+      "locationId": 15,
+      "categoryId": 7,
+      "nama": "Kopi Tepi Jalan Cabang"
+    },
+    {
+      "id": 46,
+      "locationId": 16,
+      "categoryId": 5,
+      "nama": "Nasgor Mawut Cabang"
+    },
+    {
+      "id": 47,
+      "locationId": 16,
+      "categoryId": 8,
+      "nama": "Teh Solo Segar Cabang"
+    },
+    {
+      "id": 48,
+      "locationId": 16,
+      "categoryId": 9,
+      "nama": "Boba Time"
+    },
+    {
+      "id": 49,
+      "locationId": 17,
+      "categoryId": 6,
+      "nama": "Dimsum 88 Cabang"
+    },
+    {
+      "id": 50,
+      "locationId": 17,
+      "categoryId": 3,
+      "nama": "Kedai Mie 24 Plus"
+    },
+    {
+      "id": 51,
+      "locationId": 17,
+      "categoryId": 2,
+      "nama": "Bakso Mas Joko Plus"
+    },
+    {
+      "id": 52,
+      "locationId": 18,
+      "categoryId": 1,
+      "nama": "Geprek Sultan Express"
+    },
+    {
+      "id": 53,
+      "locationId": 18,
+      "categoryId": 9,
+      "nama": "Milk Tea Corner Express"
+    },
+    {
+      "id": 54,
+      "locationId": 18,
+      "categoryId": 3,
+      "nama": "Warkop Sahabat"
+    },
+    {
+      "id": 55,
+      "locationId": 19,
+      "categoryId": 8,
+      "nama": "Es Teh Jumbo Express"
+    },
+    {
+      "id": 56,
+      "locationId": 19,
+      "categoryId": 9,
+      "nama": "Milk Tea Corner Cabang"
+    },
+    {
+      "id": 57,
+      "locationId": 19,
+      "categoryId": 10,
+      "nama": "Jus Sehat 99 Cabang"
+    },
+    {
+      "id": 58,
+      "locationId": 20,
+      "categoryId": 9,
+      "nama": "Milk Tea Corner Plus"
+    },
+    {
+      "id": 59,
+      "locationId": 20,
+      "categoryId": 4,
+      "nama": "Martabak Pecenongan Asli"
+    },
+    {
+      "id": 60,
+      "locationId": 20,
+      "categoryId": 6,
+      "nama": "Dimsum 88 Asli"
+    },
+    {
+      "id": 61,
+      "locationId": 21,
+      "categoryId": 6,
+      "nama": "Kedai Dimsum Lumer Plus"
+    },
+    {
+      "id": 62,
+      "locationId": 21,
+      "categoryId": 5,
+      "nama": "Seafood Pak Kumis Asli"
+    },
+    {
+      "id": 63,
+      "locationId": 21,
+      "categoryId": 2,
+      "nama": "Bakso Mercon Asli"
+    },
+    {
+      "id": 64,
+      "locationId": 22,
+      "categoryId": 2,
+      "nama": "Bakso Mas Joko"
+    },
+    {
+      "id": 65,
+      "locationId": 22,
+      "categoryId": 5,
+      "nama": "Nasi Goreng Kampus"
+    },
+    {
+      "id": 66,
+      "locationId": 22,
+      "categoryId": 9,
+      "nama": "Boba Time Asli"
+    },
+    {
+      "id": 67,
+      "locationId": 23,
+      "categoryId": 8,
+      "nama": "Teh Solo Segar Asli"
+    },
+    {
+      "id": 68,
+      "locationId": 23,
+      "categoryId": 2,
+      "nama": "Mie Ayam Barokah Asli"
+    },
+    {
+      "id": 69,
+      "locationId": 23,
+      "categoryId": 7,
+      "nama": "Es Kopi Medan Asli"
+    },
+    {
+      "id": 70,
+      "locationId": 24,
+      "categoryId": 1,
+      "nama": "Geprek Bensu KW"
+    },
+    {
+      "id": 71,
+      "locationId": 24,
+      "categoryId": 3,
+      "nama": "Warkop Agam Plus"
+    },
+    {
+      "id": 72,
+      "locationId": 24,
+      "categoryId": 6,
+      "nama": "Dimsum 88 Cabang"
+    },
+    {
+      "id": 73,
+      "locationId": 25,
+      "categoryId": 9,
+      "nama": "Boba Time"
+    },
+    {
+      "id": 74,
+      "locationId": 25,
+      "categoryId": 5,
+      "nama": "Nasi Goreng Kampus Asli"
+    },
+    {
+      "id": 75,
+      "locationId": 25,
+      "categoryId": 1,
+      "nama": "Geprek Bensu KW Express"
+    },
+    {
+      "id": 76,
+      "locationId": 26,
+      "categoryId": 3,
+      "nama": "Warkop Agam Express"
+    },
+    {
+      "id": 77,
+      "locationId": 26,
+      "categoryId": 5,
+      "nama": "Nasi Goreng Kampus Plus"
+    },
+    {
+      "id": 78,
+      "locationId": 26,
+      "categoryId": 8,
+      "nama": "Teh Solo Segar Cabang"
+    },
+    {
+      "id": 79,
+      "locationId": 27,
+      "categoryId": 7,
+      "nama": "Es Kopi Medan"
+    },
+    {
+      "id": 80,
+      "locationId": 27,
+      "categoryId": 4,
+      "nama": "Terang Bulan Spesial Cabang"
+    },
+    {
+      "id": 81,
+      "locationId": 27,
+      "categoryId": 6,
+      "nama": "Jajanan Kekinian Cabang"
+    },
+    {
+      "id": 82,
+      "locationId": 28,
+      "categoryId": 8,
+      "nama": "Teh Solo Segar Plus"
+    },
+    {
+      "id": 83,
+      "locationId": 28,
+      "categoryId": 4,
+      "nama": "Martabak Pecenongan Plus"
+    },
+    {
+      "id": 84,
+      "locationId": 28,
+      "categoryId": 2,
+      "nama": "Mie Ayam Barokah Asli"
+    },
+    {
+      "id": 85,
+      "locationId": 29,
+      "categoryId": 1,
+      "nama": "Ayam Geprek Juara"
+    },
+    {
+      "id": 86,
+      "locationId": 29,
+      "categoryId": 8,
+      "nama": "Teh Solo Segar Plus"
+    },
+    {
+      "id": 87,
+      "locationId": 29,
+      "categoryId": 4,
+      "nama": "Martabak Bangka Jaya Express"
+    },
+    {
+      "id": 88,
+      "locationId": 30,
+      "categoryId": 4,
+      "nama": "Terang Bulan Spesial Plus"
+    },
+    {
+      "id": 89,
+      "locationId": 30,
+      "categoryId": 9,
+      "nama": "Boba Brown Sugar Asli"
+    },
+    {
+      "id": 90,
+      "locationId": 30,
+      "categoryId": 6,
+      "nama": "Dimsum 88 Express"
+    },
+    {
+      "id": 91,
+      "locationId": 31,
+      "categoryId": 10,
+      "nama": "Kedai Jus Segar"
+    },
+    {
+      "id": 92,
+      "locationId": 31,
+      "categoryId": 9,
+      "nama": "Boba Brown Sugar Express"
+    },
+    {
+      "id": 93,
+      "locationId": 31,
+      "categoryId": 3,
+      "nama": "Warkop Agam Asli"
+    },
+    {
+      "id": 94,
+      "locationId": 32,
+      "categoryId": 2,
+      "nama": "Mie Ayam Barokah Plus"
+    },
+    {
+      "id": 95,
+      "locationId": 32,
+      "categoryId": 9,
+      "nama": "Boba Time"
+    },
+    {
+      "id": 96,
+      "locationId": 32,
+      "categoryId": 3,
+      "nama": "Warkop Sahabat Plus"
+    },
+    {
+      "id": 97,
+      "locationId": 33,
+      "categoryId": 1,
+      "nama": "Geprek Bensu KW Express"
+    },
+    {
+      "id": 98,
+      "locationId": 33,
+      "categoryId": 4,
+      "nama": "Martabak Bangka Jaya Asli"
+    },
+    {
+      "id": 99,
+      "locationId": 33,
+      "categoryId": 9,
+      "nama": "Milk Tea Corner Express"
+    },
+    {
+      "id": 100,
+      "locationId": 34,
+      "categoryId": 2,
+      "nama": "Bakso Mas Joko Cabang"
+    },
+    {
+      "id": 101,
+      "locationId": 34,
+      "categoryId": 5,
+      "nama": "Nasi Goreng Kampus Asli"
+    },
+    {
+      "id": 102,
+      "locationId": 34,
+      "categoryId": 3,
+      "nama": "Warkop Agam Plus"
+    },
+    {
+      "id": 103,
+      "locationId": 35,
+      "categoryId": 9,
+      "nama": "Boba Brown Sugar Plus"
+    },
+    {
+      "id": 104,
+      "locationId": 35,
+      "categoryId": 1,
+      "nama": "Geprek Sultan"
+    },
+    {
+      "id": 105,
+      "locationId": 35,
+      "categoryId": 6,
+      "nama": "Dimsum 88 Plus"
+    },
+    {
+      "id": 106,
+      "locationId": 36,
+      "categoryId": 1,
+      "nama": "Geprek Bensu KW"
+    },
+    {
+      "id": 107,
+      "locationId": 36,
+      "categoryId": 5,
+      "nama": "Seafood Pak Kumis Cabang"
+    },
+    {
+      "id": 108,
+      "locationId": 36,
+      "categoryId": 2,
+      "nama": "Bakso Mas Joko Express"
+    },
+    {
+      "id": 109,
+      "locationId": 37,
+      "categoryId": 10,
+      "nama": "Smoothie Bar"
+    },
+    {
+      "id": 110,
+      "locationId": 37,
+      "categoryId": 1,
+      "nama": "Geprek Sultan Asli"
+    },
+    {
+      "id": 111,
+      "locationId": 37,
+      "categoryId": 8,
+      "nama": "Teh Tarik Aceh Asli"
+    },
+    {
+      "id": 112,
+      "locationId": 38,
+      "categoryId": 9,
+      "nama": "Milk Tea Corner"
+    },
+    {
+      "id": 113,
+      "locationId": 38,
+      "categoryId": 10,
+      "nama": "Kedai Jus Segar Express"
+    },
+    {
+      "id": 114,
+      "locationId": 38,
+      "categoryId": 4,
+      "nama": "Martabak Bangka Jaya Asli"
+    },
+    {
+      "id": 115,
+      "locationId": 39,
+      "categoryId": 7,
+      "nama": "Kopi Janji Manis"
+    },
+    {
+      "id": 116,
+      "locationId": 39,
+      "categoryId": 8,
+      "nama": "Teh Tarik Aceh Plus"
+    },
+    {
+      "id": 117,
+      "locationId": 39,
+      "categoryId": 2,
+      "nama": "Mie Ayam Barokah Asli"
+    },
+    {
+      "id": 118,
+      "locationId": 40,
+      "categoryId": 2,
+      "nama": "Bakso Mas Joko Cabang"
+    },
+    {
+      "id": 119,
+      "locationId": 40,
+      "categoryId": 8,
+      "nama": "Teh Tarik Aceh Asli"
+    },
+    {
+      "id": 120,
+      "locationId": 40,
+      "categoryId": 3,
+      "nama": "Warkop Agam Asli"
+    },
+    {
+      "id": 121,
+      "locationId": 41,
+      "categoryId": 6,
+      "nama": "Jajanan Kekinian Cabang"
+    },
+    {
+      "id": 122,
+      "locationId": 41,
+      "categoryId": 7,
+      "nama": "Es Kopi Medan"
+    },
+    {
+      "id": 123,
+      "locationId": 41,
+      "categoryId": 5,
+      "nama": "Nasgor Mawut Express"
+    },
+    {
+      "id": 124,
+      "locationId": 42,
+      "categoryId": 2,
+      "nama": "Mie Ayam Barokah Cabang"
+    },
+    {
+      "id": 125,
+      "locationId": 42,
+      "categoryId": 3,
+      "nama": "Kedai Mie 24 Express"
+    },
+    {
+      "id": 126,
+      "locationId": 42,
+      "categoryId": 4,
+      "nama": "Martabak Bangka Jaya Plus"
+    },
+    {
+      "id": 127,
+      "locationId": 43,
+      "categoryId": 9,
+      "nama": "Boba Time Plus"
+    },
+    {
+      "id": 128,
+      "locationId": 43,
+      "categoryId": 2,
+      "nama": "Bakso Mas Joko Plus"
+    },
+    {
+      "id": 129,
+      "locationId": 43,
+      "categoryId": 3,
+      "nama": "Kedai Mie 24 Plus"
+    },
+    {
+      "id": 130,
+      "locationId": 44,
+      "categoryId": 10,
+      "nama": "Jus Sehat 99 Asli"
+    },
+    {
+      "id": 131,
+      "locationId": 44,
+      "categoryId": 6,
+      "nama": "Dimsum 88 Express"
+    },
+    {
+      "id": 132,
+      "locationId": 44,
+      "categoryId": 9,
+      "nama": "Boba Time"
+    },
+    {
+      "id": 133,
+      "locationId": 45,
+      "categoryId": 7,
+      "nama": "Kopi Tepi Jalan Asli"
+    },
+    {
+      "id": 134,
+      "locationId": 45,
+      "categoryId": 4,
+      "nama": "Martabak Pecenongan Asli"
+    },
+    {
+      "id": 135,
+      "locationId": 45,
+      "categoryId": 5,
+      "nama": "Nasgor Mawut Express"
+    },
+    {
+      "id": 136,
+      "locationId": 46,
+      "categoryId": 9,
+      "nama": "Milk Tea Corner Cabang"
+    },
+    {
+      "id": 137,
+      "locationId": 46,
+      "categoryId": 1,
+      "nama": "Geprek Sultan Plus"
+    },
+    {
+      "id": 138,
+      "locationId": 46,
+      "categoryId": 10,
+      "nama": "Kedai Jus Segar"
+    },
+    {
+      "id": 139,
+      "locationId": 47,
+      "categoryId": 4,
+      "nama": "Martabak Pecenongan Asli"
+    },
+    {
+      "id": 140,
+      "locationId": 47,
+      "categoryId": 8,
+      "nama": "Teh Solo Segar Plus"
+    },
+    {
+      "id": 141,
+      "locationId": 47,
+      "categoryId": 3,
+      "nama": "Warkop Agam"
+    },
+    {
+      "id": 142,
+      "locationId": 48,
+      "categoryId": 3,
+      "nama": "Warkop Agam Plus"
+    },
+    {
+      "id": 143,
+      "locationId": 48,
+      "categoryId": 1,
+      "nama": "Ayam Geprek Juara"
+    },
+    {
+      "id": 144,
+      "locationId": 48,
+      "categoryId": 5,
+      "nama": "Seafood Pak Kumis Asli"
+    },
+    {
+      "id": 145,
+      "locationId": 49,
+      "categoryId": 5,
+      "nama": "Nasi Goreng Kampus"
+    },
+    {
+      "id": 146,
+      "locationId": 49,
+      "categoryId": 3,
+      "nama": "Warkop Sahabat Asli"
+    },
+    {
+      "id": 147,
+      "locationId": 49,
+      "categoryId": 7,
+      "nama": "Kopi Janji Manis"
+    },
+    {
+      "id": 148,
+      "locationId": 50,
+      "categoryId": 4,
+      "nama": "Martabak Bangka Jaya Plus"
+    },
+    {
+      "id": 149,
+      "locationId": 50,
+      "categoryId": 6,
+      "nama": "Kedai Dimsum Lumer Plus"
+    },
+    {
+      "id": 150,
+      "locationId": 50,
+      "categoryId": 8,
+      "nama": "Es Teh Jumbo Express"
+    },
+    {
+      "id": 151,
+      "locationId": 51,
+      "categoryId": 5,
+      "nama": "Seafood Pak Kumis Express"
+    },
+    {
+      "id": 152,
+      "locationId": 51,
+      "categoryId": 8,
+      "nama": "Es Teh Jumbo Cabang"
+    },
+    {
+      "id": 153,
+      "locationId": 51,
+      "categoryId": 7,
+      "nama": "Kopi Janji Manis Asli"
+    },
+    {
+      "id": 154,
+      "locationId": 52,
+      "categoryId": 9,
+      "nama": "Boba Time Express"
+    },
+    {
+      "id": 155,
+      "locationId": 52,
+      "categoryId": 1,
+      "nama": "Geprek Sultan Plus"
+    },
+    {
+      "id": 156,
+      "locationId": 52,
+      "categoryId": 4,
+      "nama": "Martabak Bangka Jaya Express"
+    },
+    {
+      "id": 157,
+      "locationId": 53,
+      "categoryId": 3,
+      "nama": "Warkop Sahabat Cabang"
+    },
+    {
+      "id": 158,
+      "locationId": 53,
+      "categoryId": 2,
+      "nama": "Bakso Mercon Express"
+    },
+    {
+      "id": 159,
+      "locationId": 53,
+      "categoryId": 4,
+      "nama": "Martabak Pecenongan Asli"
+    },
+    {
+      "id": 160,
+      "locationId": 54,
+      "categoryId": 7,
+      "nama": "Kopi Tepi Jalan Asli"
+    },
+    {
+      "id": 161,
+      "locationId": 54,
+      "categoryId": 4,
+      "nama": "Terang Bulan Spesial Express"
+    },
+    {
+      "id": 162,
+      "locationId": 54,
+      "categoryId": 5,
+      "nama": "Seafood Pak Kumis Plus"
+    },
+    {
+      "id": 163,
+      "locationId": 55,
+      "categoryId": 4,
+      "nama": "Martabak Bangka Jaya Asli"
+    },
+    {
+      "id": 164,
+      "locationId": 55,
+      "categoryId": 3,
+      "nama": "Warkop Agam Express"
+    },
+    {
+      "id": 165,
+      "locationId": 55,
+      "categoryId": 5,
+      "nama": "Nasgor Mawut Plus"
+    },
+    {
+      "id": 166,
+      "locationId": 56,
+      "categoryId": 10,
+      "nama": "Smoothie Bar Plus"
+    },
+    {
+      "id": 167,
+      "locationId": 56,
+      "categoryId": 3,
+      "nama": "Kedai Mie 24"
+    },
+    {
+      "id": 168,
+      "locationId": 56,
+      "categoryId": 8,
+      "nama": "Teh Solo Segar Express"
+    },
+    {
+      "id": 169,
+      "locationId": 57,
+      "categoryId": 1,
+      "nama": "Geprek Sultan Express"
+    },
+    {
+      "id": 170,
+      "locationId": 57,
+      "categoryId": 9,
+      "nama": "Milk Tea Corner Cabang"
+    },
+    {
+      "id": 171,
+      "locationId": 57,
+      "categoryId": 6,
+      "nama": "Jajanan Kekinian Asli"
+    },
+    {
+      "id": 172,
+      "locationId": 58,
+      "categoryId": 9,
+      "nama": "Milk Tea Corner Plus"
+    },
+    {
+      "id": 173,
+      "locationId": 58,
+      "categoryId": 5,
+      "nama": "Nasi Goreng Kampus Cabang"
+    },
+    {
+      "id": 174,
+      "locationId": 58,
+      "categoryId": 6,
+      "nama": "Dimsum 88 Plus"
+    },
+    {
+      "id": 175,
+      "locationId": 59,
+      "categoryId": 9,
+      "nama": "Boba Brown Sugar Express"
+    },
+    {
+      "id": 176,
+      "locationId": 59,
+      "categoryId": 7,
+      "nama": "Kopi Janji Manis Asli"
+    },
+    {
+      "id": 177,
+      "locationId": 59,
+      "categoryId": 10,
+      "nama": "Kedai Jus Segar Plus"
+    },
+    {
+      "id": 178,
+      "locationId": 60,
+      "categoryId": 6,
+      "nama": "Dimsum 88 Cabang"
+    },
+    {
+      "id": 179,
+      "locationId": 60,
+      "categoryId": 1,
+      "nama": "Geprek Bensu KW Plus"
+    },
+    {
+      "id": 180,
+      "locationId": 60,
+      "categoryId": 2,
+      "nama": "Bakso Mercon Plus"
+    },
+    {
+      "id": 181,
+      "locationId": 61,
+      "categoryId": 8,
+      "nama": "Teh Solo Segar Cabang"
+    },
+    {
+      "id": 182,
+      "locationId": 61,
+      "categoryId": 3,
+      "nama": "Warkop Sahabat"
+    },
+    {
+      "id": 183,
+      "locationId": 61,
+      "categoryId": 7,
+      "nama": "Kopi Tepi Jalan"
+    },
+    {
+      "id": 184,
+      "locationId": 62,
+      "categoryId": 2,
+      "nama": "Mie Ayam Barokah"
+    },
+    {
+      "id": 185,
+      "locationId": 62,
+      "categoryId": 10,
+      "nama": "Smoothie Bar Asli"
+    },
+    {
+      "id": 186,
+      "locationId": 62,
+      "categoryId": 4,
+      "nama": "Terang Bulan Spesial Asli"
+    },
+    {
+      "id": 187,
+      "locationId": 63,
+      "categoryId": 2,
+      "nama": "Mie Ayam Barokah Express"
+    },
+    {
+      "id": 188,
+      "locationId": 63,
+      "categoryId": 7,
+      "nama": "Kopi Janji Manis"
+    },
+    {
+      "id": 189,
+      "locationId": 63,
+      "categoryId": 4,
+      "nama": "Martabak Bangka Jaya Express"
+    }
   ]
 }
