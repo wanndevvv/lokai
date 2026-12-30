@@ -211,7 +211,7 @@ Salin `.env.example` menjadi `.env` di masing-masing layanan. **Jangan pernah me
 ### 1. Clone & Install Dependency Node.js
 
 ```bash
-git clone <URL_REPO_ANDA>
+git clone https://github.com/wanndevvv/lokai.git
 cd lokai-apps
 npm install
 npm --prefix backend install

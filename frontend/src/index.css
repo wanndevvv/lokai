@@ -166,6 +166,47 @@
   animation: lokai-dot-pulse 1.3s ease-in-out infinite;
 }
 
+/* Purposeful indeterminate progress sweep (only active while analysis runs) */
+@keyframes lokai-progress-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.lokai-progress-sweep {
+  width: 38%;
+  animation: lokai-progress-sweep 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Subtle shimmer bar for the active in-flight step row */
+@keyframes lokai-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.lokai-shimmer {
+  background: linear-gradient(90deg, #F1F6EE 25%, #DCEFC4 50%, #F1F6EE 75%);
+  background-size: 200% 100%;
+  animation: lokai-shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes lokai-spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.lokai-spin-slow {
+  animation: lokai-spin-slow 1.1s linear infinite;
+}
+
 /* Custom Leaflet pin overrides */
 .lokai-pin-wrapper {
   background: transparent;
@@ -233,7 +274,10 @@ input[type="range"].lokai-slider::-moz-range-thumb {
   .lokai-dash-flow,
   .lokai-pin-float,
   .lokai-pin-pulse::before,
-  .lokai-live-dot {
+  .lokai-live-dot,
+  .lokai-progress-sweep,
+  .lokai-shimmer,
+  .lokai-spin-slow {
     animation: none !important;
   }
 
