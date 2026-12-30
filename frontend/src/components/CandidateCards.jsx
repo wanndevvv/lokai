@@ -54,8 +54,10 @@ export default function CandidateCards({
           {aiMeta && (
             <p className="mt-1.5 text-[13px] font-semibold text-[#1F3E24]">
               {aiMeta.llm_used
-                ? `Alasan dirangkai oleh Gemini (${aiMeta.model || 'gemini-3.5-flash-lite'}).`
-                : 'Alasan memakai template deterministik (fallback).'}
+                ? aiMeta.mode === 'gemini_tool_calling'
+                  ? `Analisis & tool calling dijalankan oleh Gemini (${aiMeta.model || 'gemini-3.5-flash-lite'}).`
+                  : `Alasan dirangkai oleh Gemini (${aiMeta.model || 'gemini-3.5-flash-lite'}).`
+                : 'Mode deterministik (fallback).'}
             </p>
           )}
         </div>

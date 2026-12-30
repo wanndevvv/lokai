@@ -116,3 +116,4 @@ class CapitalPlanResponse(BaseModel):
     biaya_per_porsi: int
     hari_jual_per_bulan: int
     catatan_agen: str
+    agent_steps: list[AgentStepOut] = Field(default_factory=list)

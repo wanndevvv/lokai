@@ -29,11 +29,11 @@ def analyze(request: AnalyzeRequest):
 @app.post("/agent/capital-plan", response_model=CapitalPlanResponse)
 def capital_plan(request: CapitalPlanRequest):
     result = analyze_capital(request)
-    # response_model excludes agent_steps (internal trace) but backend can still log/ignore
     return {
         "items": result["items"],
         "warning": result["warning"],
         "biaya_per_porsi": result["biaya_per_porsi"],
         "hari_jual_per_bulan": result["hari_jual_per_bulan"],
         "catatan_agen": result["catatan_agen"],
+        "agent_steps": result.get("agent_steps", []),
     }
