@@ -51,15 +51,6 @@ export default function CandidateCards({
           <p className="mt-0.5 leading-relaxed text-[#142318]/85">
             Pilih satu kandidat lalu setujui, atau kirim catatan revisi untuk pencarian ulang.
           </p>
-          {aiMeta && (
-            <p className="mt-1.5 text-[13px] font-semibold text-[#1F3E24]">
-              {aiMeta.llm_used
-                ? aiMeta.mode === 'gemini_tool_calling'
-                  ? `Analisis & tool calling dijalankan oleh Gemini (${aiMeta.model || 'gemini-3.5-flash-lite'}).`
-                  : `Alasan dirangkai oleh Gemini (${aiMeta.model || 'gemini-3.5-flash-lite'}).`
-                : 'Mode deterministik (fallback).'}
-            </p>
-          )}
         </div>
       </motion.div>
 
