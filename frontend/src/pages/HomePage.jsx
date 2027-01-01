@@ -15,6 +15,7 @@ import MedanMap from '../components/MedanMap';
 import CandidateCards from '../components/CandidateCards';
 import ExportCard from '../components/ExportCard';
 import CapitalModalBox from '../components/CapitalModalBox';
+import logoLokai from '../assets/logo-lokai.png';
 
 const STAGES = [
   { id: 'input', label: 'Preferensi' },
@@ -258,15 +259,17 @@ export default function HomePage() {
           <button
             type="button"
             onClick={handleReset}
-            className="flex min-h-[44px] items-center gap-2.5 text-left"
+            className="flex min-h-[44px] items-center gap-2 text-left"
           >
-            <span
+            <img
+              src={logoLokai}
+              alt=""
               aria-hidden="true"
-              className="flex h-8 w-8 items-center justify-center rounded-md bg-[#457A4C] text-sm font-extrabold tracking-tight text-white"
-            >
-              L
-            </span>
-            <span className="text-base font-extrabold tracking-[-0.02em] text-[#142318]">
+              width="27"
+              height="35"
+              className="h-8 w-auto shrink-0 -translate-y-[1px] object-contain"
+            />
+            <span className="text-[18px] font-extrabold leading-none tracking-[0.02em] text-[#142318]">
               LOKAI
             </span>
           </button>
@@ -357,7 +360,19 @@ export default function HomePage() {
           </main>
           <footer className="border-t border-[#DCE5DC] bg-white">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-[#425446] sm:px-6">
-              <span className="font-bold text-[#142318]">LOKAI</span>
+              <span className="inline-flex items-center gap-1.5">
+                <img
+                  src={logoLokai}
+                  alt=""
+                  aria-hidden="true"
+                  width="18"
+                  height="24"
+                  className="h-6 w-auto shrink-0 -translate-y-[0.5px] object-contain"
+                />
+                <span className="text-[13px] font-extrabold leading-none tracking-[0.02em] text-[#142318]">
+                  LOKAI
+                </span>
+              </span>
               <span>Tanpa Login · Kota Medan · Data Kurasi/Simulasi</span>
             </div>
           </footer>

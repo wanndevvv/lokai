@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
+import logoLokai from '../assets/logo-lokai.png';
 import { Check, Download, Loader2 } from 'lucide-react';
 import { formatRupiah } from '../services/api';
 
@@ -96,15 +97,17 @@ export default function ExportCard({ analysis, candidate, onOpenCapital }) {
       >
         {/* Header Bar */}
         <div className="flex items-center justify-between bg-[#142318] px-5 py-4 text-white">
-          <div className="flex items-center gap-2.5">
-            <span
+          <div className="flex items-center gap-2">
+            <img
+              src={logoLokai}
+              alt=""
               aria-hidden="true"
-              className="flex h-7 w-7 items-center justify-center rounded-md bg-[#457A4C] text-xs font-extrabold"
-            >
-              L
-            </span>
+              width="23"
+              height="30"
+              className="h-7 w-auto shrink-0 -translate-y-[1px] object-contain"
+            />
             <div>
-              <p className="text-sm font-extrabold leading-none tracking-[-0.02em]">LOKAI</p>
+              <p className="text-[15px] font-extrabold leading-none tracking-[0.02em]">LOKAI</p>
               <p className="mt-0.5 text-[10px] text-[#CBD5E1]">Ringkasan Lokasi F&amp;B Medan</p>
             </div>
           </div>

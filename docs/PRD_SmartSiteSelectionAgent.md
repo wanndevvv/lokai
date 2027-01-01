@@ -274,6 +274,8 @@ lokai-apps/
 │   ├── package.json
 │   ├── index.html
 │   └── src/
+│       ├── assets/
+│       │   └── logo-lokai.png    # Logo LOKAI transparan (PNG)
 │       ├── components/
 │       │   ├── LandingPage.jsx    # Halaman pengenalan 5 bagian (Hero, Alur, Pipeline AI, Showcase PNG, CTA)
 │       │   ├── WizardForm.jsx     # Step-by-step choice cards (F&B, Kecamatan Medan, Preferensi)
