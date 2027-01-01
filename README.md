@@ -110,7 +110,11 @@ lokai-apps/
 │   ├── package.json
 │   ├── .env.example
 │   ├── vercel.json
+│   ├── public/
+│   │   └── logo-lokai.png             # Favicon tab browser
 │   └── src/
+│       ├── assets/
+│       │   └── logo-lokai.png
 │       ├── components/
 │       │   ├── LandingPage.jsx
 │       │   ├── WizardForm.jsx

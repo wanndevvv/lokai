@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import L from 'leaflet';
 import { motion, useScroll, useTransform } from 'framer-motion';
+import logoLokai from '../assets/logo-lokai.png';
 import { Circle, MapContainer, Marker, TileLayer } from 'react-leaflet';
 import { Check, Download, MapPin } from 'lucide-react';
 
@@ -432,11 +433,18 @@ export default function LandingPage({ onStart }) {
             style={{ transform: 'rotateY(6deg) rotateX(3deg) rotateZ(-1.5deg)' }}
           >
             <div className="flex items-center justify-between bg-[#142318] px-6 py-5 text-white">
-              <div className="flex items-center gap-3">
-                <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#457A4C] text-sm font-extrabold">
-                  L
+              <div className="flex items-center gap-2">
+                <img
+                  src={logoLokai}
+                  alt=""
+                  aria-hidden="true"
+                  width="25"
+                  height="32"
+                  className="h-8 w-auto shrink-0 -translate-y-[1px] object-contain"
+                />
+                <span className="text-[17px] font-extrabold leading-none tracking-[0.02em]">
+                  LOKAI
                 </span>
-                <span className="text-base font-extrabold tracking-tight">LOKAI</span>
               </div>
               <span className="rounded-[10px] bg-[#DCEFC4] px-2.5 py-1 text-[13px] font-bold text-[#1F3E24]">
                 Disetujui
